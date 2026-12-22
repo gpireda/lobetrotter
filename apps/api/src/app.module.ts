@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { MediaController } from './media/application/adapters/http'
+import { MediaService } from './media/domain/services';
 
 @Module({
   imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [MediaController],
+  providers: [MediaService],
 })
-export class AppModule {}
+export class AppModule { }

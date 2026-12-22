@@ -1,10 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
-import { AppModule } from './../src/app.module';
+import request from 'supertest';
+import { AppModule } from '../../../src/app.module';
 
-describe('AppController (e2e)', () => {
+describe('MediaController (e2e)', () => {
   let app: INestApplication;
+  const baseUrl = '/v1/media'
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -15,10 +16,10 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  it(`${baseUrl} POST`, () => {
     return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
+      .post(baseUrl)
+      .expect(201)
+      .expect({ created: true })
+  })
 });
