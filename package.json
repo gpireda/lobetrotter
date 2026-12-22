@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "api:dev:build": "turbo prune api --docker && docker build -f apps/api/Dockerfile.dev -t lobetrotter-api-dev .",
+    "compose:up": "docker compose up --build --watch",
+    "compose:down": "docker compose down",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
