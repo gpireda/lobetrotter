@@ -5,9 +5,9 @@ import { AppModule } from '../../../src/app.module';
 
 describe('MediaController (e2e)', () => {
   let app: INestApplication;
-  const baseUrl = '/v1/media'
+  const baseUrl = '/v1/media';
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -16,10 +16,14 @@ describe('MediaController (e2e)', () => {
     await app.init();
   });
 
+  afterAll(async () => {
+    await app.close();
+  });
+
   it(`${baseUrl} POST`, () => {
     return request(app.getHttpServer())
       .post(baseUrl)
       .expect(201)
-      .expect({ created: true })
-  })
+      .expect({ created: true });
+  });
 });
