@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { envSchema } from './config/env.schema';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { envSchema, type Env } from './config/env.schema';
 import { MediaController } from './media/application/adapters/http';
 import { MediaService } from './media/domain/services';
 
@@ -10,6 +12,18 @@ import { MediaService } from './media/domain/services';
       isGlobal: true,
       cache: true,
       validationSchema: envSchema,
+    }),
+    DrizzleModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        drizzle,
+        connection: {
+          connectionString: config.getOrThrow('DATABASE_URL', { infer: true }),
+          max: 10,
+          idleTimeoutMillis: 30_000,
+          connectionTimeoutMillis: 5_000,
+        },
+      }),
     }),
   ],
   controllers: [MediaController],
