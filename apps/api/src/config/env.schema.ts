@@ -27,3 +27,17 @@ export function parseEnv(rawEnv: Record<string, unknown>): Env {
 
   return parsed.data;
 }
+
+export function parseMigrationEnv(rawEnv: Record<string, unknown>) {
+  const migrationSchema = envSchema.pick({ DATABASE_URL: true });
+
+  const parsed = migrationSchema.safeParse(rawEnv);
+
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid Drizzle migration environment:\n${formatIssues(parsed.error)}`,
+    );
+  }
+
+  return parsed.data;
+}

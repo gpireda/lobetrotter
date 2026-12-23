@@ -7,6 +7,8 @@
     "api:dev:build": "turbo prune api --docker && docker build -f apps/api/Dockerfile.dev -t lobetrotter-api-dev .",
     "api:test:e2e": "turbo run --filter api test:e2e",
     "api:test:watch": "turbo run --filter api test:watch",
+    "api:db:generate": "pnpm --filter api db:generate",
+    "api:db:migrate": "pnpm --filter api db:migrate",
     "compose:up": "docker compose up --build --watch",
     "compose:down": "docker compose down",
     "dev": "turbo run dev",
