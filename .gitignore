@@ -2,3 +2,4 @@ node_modules/
 temp/
 .turbo
 out/
+pgdata/
