@@ -1,2 +1,8 @@
 .turbo
 node_modules
+.env
+.env.*
+!.env.example
+pgdata
+coverage
+dist

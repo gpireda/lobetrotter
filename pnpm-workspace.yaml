@@ -3,3 +3,11 @@ packages:
   - "packages/*"
 allowBuilds:
   "@nestjs/core": true
+  "@parcel/watcher": true
+minimumReleaseAgeExclude:
+  - "@nestjs/cli@12.1.0"
+  - "@nestjs/common@12.7.6"
+  - "@nestjs/core@12.7.6"
+  - "@nestjs/platform-express@12.7.6"
+  - "@nestjs/schematics@12.1.0"
+  - "@nestjs/testing@12.7.6"

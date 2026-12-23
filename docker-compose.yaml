@@ -6,6 +6,11 @@ services:
     command: pnpm --filter api dev
     ports:
       - 3000:3000
+    environment:
+      DATABASE_URL: postgresql://postgres:password@db:5432/lobetrotter
+    depends_on:
+      db:
+        condition: service_healthy
     develop:
       watch:
         - action: sync
@@ -18,3 +23,23 @@ services:
           target: /app/apps/api/.env
         - action: rebuild
           path: ./package.json
+  db:
+    image: postgres:19
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: lobetrotter
+    ports:
+      - 5432:5432
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d lobetrotter']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
