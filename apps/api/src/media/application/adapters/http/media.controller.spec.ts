@@ -16,7 +16,8 @@ describe('MediaController', () => {
 
   describe('Media creation', () => {
     it('creates an uploaded audio', async () => {
-      const result = await mediaController.create();
+      const file = {} as Parameters<MediaController['create']>[0];
+      const result = await mediaController.create(file);
       expect(result).toStrictEqual({ created: true });
     });
   });

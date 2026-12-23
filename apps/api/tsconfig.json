@@ -14,6 +14,12 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["jest", "node"]
+    "types": ["jest", "node"],
+    "paths": {
+      "@lobetrotter/media": ["./src/media/index.ts"],
+      "@lobetrotter/media/*": ["./src/media/*"],
+      "@lobetrotter/config/*": ["./src/config/*"],
+      "@lobetrotter/test/*": ["./test/*"]
+    }
   }
 }
