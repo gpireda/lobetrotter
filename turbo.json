@@ -23,7 +23,8 @@
     },
     "test:e2e": {
       "cache": false,
-      "outputs": []
+      "outputs": [],
+      "env": ["DATABASE_URL", "NODE_ENV", "PORT"]
     },
     "test:watch": {
       "cache": false,
