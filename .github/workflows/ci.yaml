@@ -60,6 +60,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     services:
       postgres:
         image: postgres:19
@@ -90,13 +93,70 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint
+        id: lint
         run: pnpm exec turbo run lint --filter=api
 
       - name: Unit tests
+        id: unit
         run: pnpm exec turbo run test --filter=api
 
       - name: Migrations
+        id: migrate
         run: pnpm --filter api db:migrate
 
       - name: E2E tests
+        id: e2e
         run: pnpm exec turbo run test:e2e --filter=api
+
+      - name: Comment with API results
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const marker = '<!-- lobetrotter-api-ci -->';
+            const icon = (outcome) =>
+              outcome === 'success' ? '✅' : outcome === 'failure' ? '❌' : '⏭️';
+
+            const lint = '${{ steps.lint.outcome }}';
+            const unit = '${{ steps.unit.outcome }}';
+            const migrate = '${{ steps.migrate.outcome }}';
+            const e2e = '${{ steps.e2e.outcome }}';
+
+            const body = [
+              marker,
+              '## API CI',
+              '',
+              '| Step | Result |',
+              '| --- | --- |',
+              `| Lint | ${icon(lint)} ${lint} |`,
+              `| Unit tests | ${icon(unit)} ${unit} |`,
+              `| Migrations | ${icon(migrate)} ${migrate} |`,
+              `| E2E tests | ${icon(e2e)} ${e2e} |`,
+              '',
+              `[Run logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((comment) =>
+              comment.body?.includes(marker),
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
