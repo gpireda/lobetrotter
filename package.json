@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "api:dev:build": "turbo prune api --docker && docker build -f apps/api/Dockerfile.dev -t lobetrotter-api-dev .",
-    "api:test:e2e": "turbo run --filter api test:e2e",
-    "api:test:watch": "turbo run --filter api test:watch",
+    "api:test:e2e": "pnpm run --filter api test:e2e",
+    "api:test:e2e:watch": "pnpm --filter api test:e2e:watch",
+    "api:test:watch": "pnpm run --filter api test:watch",
     "api:db:generate": "pnpm --filter api db:generate",
     "api:db:migrate": "pnpm --filter api db:migrate",
     "compose:up": "docker compose up --build --watch",
