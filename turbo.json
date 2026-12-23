@@ -7,12 +7,22 @@
       "interactive": true
     },
     "lint": {
-      "outputs": []
+      "outputs": [],
+      "inputs": [
+        "src/**",
+        "test/**",
+        "package.json",
+        "tsconfig.json",
+        "eslint.config.mjs",
+        ".prettierrc"
+      ]
     },
     "test": {
-      "outputs": []
+      "outputs": ["coverage/**"],
+      "inputs": ["src/**", "test/**", "package.json", "tsconfig.json"]
     },
     "test:e2e": {
+      "cache": false,
       "outputs": []
     },
     "test:watch": {

@@ -25,6 +25,14 @@ services:
           target: /app/apps/api/.env
         - action: rebuild
           path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./pnpm-workspace.yaml
+        - action: rebuild
+          path: ./apps/api/package.json
+        - action: rebuild
+          path: ./apps/api/Dockerfile.dev
   db:
     image: postgres:19
     container_name: postgres_db
