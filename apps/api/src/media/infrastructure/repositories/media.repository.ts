@@ -4,11 +4,18 @@ import { Injectable } from '@nestjs/common';
 import { MediaMapper } from '@lobetrotter/media/infrastructure/mappers';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { mediaTable } from '@lobetrotter/media/infrastructure/db/schema';
+import {
+  mediaTable,
+  relations,
+} from '@lobetrotter/media/infrastructure/db/schema';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class DrizzleMediaRepository implements MediaRepository {
-  constructor(@InjectDrizzle() private readonly dbClient: NodePgDatabase) {}
+  constructor(
+    @InjectDrizzle()
+    private readonly dbClient: NodePgDatabase<typeof relations>,
+  ) {}
   async create(media: Media): Promise<Media> {
     const record = MediaMapper.toPersistence(media);
 
@@ -18,6 +25,30 @@ export class DrizzleMediaRepository implements MediaRepository {
       .returning();
 
     if (!entity) throw new Error('Media insert returned no record');
+
+    return MediaMapper.toDomain(entity);
+  }
+
+  async findById(id: string): Promise<Media> {
+    const record = await this.dbClient.query.mediaTable.findFirst({
+      where: { id },
+    });
+
+    if (!record) throw new Error(`Media not found: ${id}`);
+
+    return MediaMapper.toDomain(record);
+  }
+  async save(media: Media): Promise<Media> {
+    const { id } = media.snapshot();
+    const record = MediaMapper.toPersistence(media);
+
+    const [entity] = await this.dbClient
+      .update(mediaTable)
+      .set(record)
+      .where(eq(mediaTable.id, id))
+      .returning();
+
+    if (!entity) throw new Error(`Media update returned no record: ${id}`);
 
     return MediaMapper.toDomain(entity);
   }

@@ -9,9 +9,11 @@ describe('Media', () => {
     const media = Media.create();
     const snapshot = media.snapshot();
 
-    expect(snapshot.id).toBeUndefined();
+    expect(snapshot.id).toEqual(expect.any(String));
+    expect(snapshot.id).toHaveLength(36);
     expect(snapshot.status).toBe(Media.Status.Pending);
     expect(snapshot.type).toBe(Media.Type.Audio);
+    expect(snapshot.url).toBeUndefined();
     expect(snapshot.createdAt).toBeInstanceOf(Date);
     expect(Number.isNaN(snapshot.createdAt.getTime())).toBe(false);
   });
@@ -43,6 +45,19 @@ describe('Media', () => {
     snapshot.createdAt.setTime(0);
 
     expect(media.snapshot().createdAt.getTime()).not.toBe(0);
+  });
+
+  it('sets url', () => {
+    const media = Media.create();
+    media.updateUrl('3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67');
+
+    expect(media.snapshot().url).toBe('3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67');
+  });
+
+  it('ignores an empty url', () => {
+    const media = Media.create();
+    media.updateUrl('');
+    expect(media.snapshot().url).toBeUndefined();
   });
 
   it('rejects an invalid status', () => {

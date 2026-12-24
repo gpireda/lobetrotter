@@ -6,6 +6,7 @@ import { AudioUpload } from '@lobetrotter/media/application/adapters/http/pipes'
 import { AppModule } from '@lobetrotter/app';
 import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos';
 import { Media } from '@lobetrotter/media/domain/model';
+import { FILE_UPLOADER } from '@lobetrotter/media/domain/storage';
 
 describe('MediaController (e2e)', () => {
   let app: INestApplication;
@@ -14,7 +15,12 @@ describe('MediaController (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(FILE_UPLOADER)
+      .useValue({
+        upload: async ({ path }: { path: string }) => ({ path }),
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();

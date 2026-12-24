@@ -9,7 +9,7 @@ export class Media {
     Audio: 'AUDIO',
   } as const;
 
-  private id?: string;
+  private id: string;
   private transcript?: string;
   private createdAt: Date;
   private url?: string;
@@ -26,8 +26,13 @@ export class Media {
     this.assertInvariants();
   }
 
+  updateUrl(url: string) {
+    if (url.length <= 0) return;
+    this.url = url;
+  }
+
   static create(): Media {
-    return new Media({});
+    return new Media({ id: crypto.randomUUID() });
   }
 
   static reconstitute(params: ReconstitutedMedia): Media {
@@ -65,7 +70,7 @@ export type MediaStatus = (typeof Media.Status)[keyof typeof Media.Status];
 export type MediaType = (typeof Media.Type)[keyof typeof Media.Type];
 
 type MediaParams = {
-  id?: string;
+  id: string;
   transcript?: string;
   createdAt?: Date;
   url?: string;
@@ -74,7 +79,7 @@ type MediaParams = {
 };
 
 export type MediaSnapshot = {
-  id?: string;
+  id: string;
   transcript?: string;
   createdAt: Date;
   url?: string;
