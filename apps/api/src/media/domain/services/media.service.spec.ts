@@ -2,6 +2,7 @@ import { Media } from '@lobetrotter/media/domain/model';
 import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
 import { MediaService } from '@lobetrotter/media/domain/services/media.service';
 import { FILE_UPLOADER } from '@lobetrotter/media/domain/storage';
+import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('MediaService', () => {
@@ -87,5 +88,39 @@ describe('MediaService', () => {
       persisted.snapshot().id,
     );
     expect(savedMedia.snapshot().url).toBe(persisted.snapshot().id);
+  });
+
+  it('logs and Error upload failure and still returns the stored media', async () => {
+    const logged = new Promise<void>((resolve) => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {
+        resolve();
+      });
+    });
+
+    fileUploader.upload.mockRejectedValue(new Error('upload failed'));
+
+    const result = await mediaService.create(fileBuffer, contentType);
+
+    await logged;
+
+    expect(result).toBe(persisted);
+  });
+
+  it('logs a non-Error upload failure and still returns the stored media', async () => {
+    const logged = new Promise<void>((resolve) => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {
+        resolve();
+      });
+    });
+
+    fileUploader.upload.mockRejectedValue('upload failed');
+
+    const result = await mediaService.create(fileBuffer, contentType);
+
+    await logged;
+
+    expect(result).toBe(persisted);
+    expect(mediaRepository.findById).not.toHaveBeenCalled();
+    expect(mediaRepository.save).not.toHaveBeenCalled();
   });
 });

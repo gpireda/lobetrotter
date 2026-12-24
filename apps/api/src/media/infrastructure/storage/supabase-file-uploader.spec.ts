@@ -1,5 +1,5 @@
 import { Env } from '@lobetrotter/config/env.schema';
-import { SupabaseFileUploader } from '@lobetrotter/media/infrastructure/storage/supabase-file-uploader';
+import { SupabaseFileUploader } from '@lobetrotter/media/infrastructure/storage';
 import { ConfigService } from '@nestjs/config';
 import { createClient } from '@supabase/supabase-js';
 
