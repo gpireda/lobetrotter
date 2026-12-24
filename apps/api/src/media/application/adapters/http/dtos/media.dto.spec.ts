@@ -1,0 +1,51 @@
+import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos/media.dto';
+import { Media } from '@lobetrotter/media/domain/model';
+
+const valid = {
+  id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
+  status: Media.Status.Pending,
+  type: Media.Type.Audio,
+  createdAt: '2026-12-23T23:21:05.341Z',
+};
+
+describe('createMediaResponseSchema', () => {
+  it('accepts a persisted create response', () => {
+    expect(createMediaResponseSchema.parse(valid)).toStrictEqual(valid);
+  });
+
+  it('rejects a missing id', () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id: _, ...body } = valid;
+    expect(createMediaResponseSchema.safeParse(body).success).toBe(false);
+  });
+
+  it('rejects an non-uuid id', () => {
+    expect(
+      createMediaResponseSchema.safeParse({ ...valid, id: 'media-1' }).success,
+    ).toBe(false);
+  });
+
+  it('rejects an unknown status', () => {
+    expect(
+      createMediaResponseSchema.safeParse({ ...valid, status: 'NOPE' }).success,
+    ).toBe(false);
+  });
+
+  it('rejects a Date createdAt', () => {
+    expect(
+      createMediaResponseSchema.safeParse({
+        ...valid,
+        createdAt: new Date(valid.createdAt),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects extra keys', () => {
+    expect(
+      createMediaResponseSchema.safeParse({
+        ...valid,
+        transcript: 'hello',
+      }).success,
+    ).toBe(false);
+  });
+});

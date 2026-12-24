@@ -11,6 +11,10 @@ import {
   defaultAudioFilePipe,
 } from '@lobetrotter/media/application/adapters/http/pipes';
 import { MediaService } from '@lobetrotter/media/domain/services';
+import {
+  CreateMediaResponseDto,
+  createMediaResponseSchema,
+} from '@lobetrotter/media/application/adapters/http/dtos';
 
 const FILE_INTERCEPTOR_LIMIT = AudioUpload.maxBytes - 1;
 
@@ -24,8 +28,18 @@ export class MediaController {
       limits: { fileSize: FILE_INTERCEPTOR_LIMIT },
     }),
   )
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  create(@UploadedFile(defaultAudioFilePipe) file: Express.Multer.File) {
-    return this.mediaService.create();
+  async create(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    @UploadedFile(defaultAudioFilePipe) file: Express.Multer.File,
+  ): Promise<CreateMediaResponseDto> {
+    const media = await this.mediaService.create();
+    const { id, status, type, createdAt } = media.snapshot();
+
+    return createMediaResponseSchema.parse({
+      id,
+      status,
+      type,
+      createdAt: createdAt.toISOString(),
+    });
   }
 }

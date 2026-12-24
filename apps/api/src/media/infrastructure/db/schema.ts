@@ -10,7 +10,7 @@ export const mediaStatus = pgEnum(
   Object.values(Media.Status) as [MediaStatus, ...MediaStatus[]],
 );
 
-export const media = pgTable('media', {
+export const mediaTable = pgTable('media', {
   id: uuid().primaryKey().notNull().defaultRandom(),
   transcript: text(),
   createdAt: timestamp('created_at', { withTimezone: true })
@@ -21,5 +21,5 @@ export const media = pgTable('media', {
   type: mediaType().default(Media.Type.Audio).notNull(),
 });
 
-export const MediaRecord = typeof media.$inferSelect;
-export const NewMediaRecord = typeof media.$inferInsert;
+export type MediaRecord = typeof mediaTable.$inferSelect;
+export type NewMediaRecord = typeof mediaTable.$inferInsert;
