@@ -28,7 +28,14 @@
     "test:e2e": {
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "NODE_ENV", "PORT"]
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "PORT",
+        "SUPABASE_MEDIA_BUCKET",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ]
     },
     "test:watch": {
       "cache": false,

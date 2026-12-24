@@ -6,6 +6,9 @@ export const envSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+  SUPABASE_MEDIA_BUCKET: z.string().min(1),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  SUPABASE_URL: z.url(),
 });
 
 export type Env = z.infer<typeof envSchema>;
