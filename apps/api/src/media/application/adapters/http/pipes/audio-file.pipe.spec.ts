@@ -4,13 +4,9 @@ import {
   defaultAudioFilePipe,
 } from './audio-file.pipe';
 import {
-  isomAudioBuffer,
-  m4aAudioBuffer,
-  mp3Buffer,
-  mp42AudioBuffer,
+  audioUploads,
   pngBuffer,
   sizedM4aBuffer,
-  wavBuffer,
 } from '@lobetrotter/test/fixtures/media';
 
 function multerFile(
@@ -27,29 +23,37 @@ function multerFile(
   } as Express.Multer.File;
 }
 
+function uploadFile(upload: {
+  buffer: () => Buffer;
+  filename: string;
+  contentType: string;
+}): Express.Multer.File {
+  return multerFile(upload.buffer(), upload.filename, upload.contentType);
+}
+
 describe('defaultAudioFilePipe', () => {
   it('accepts iOS-style M4A audio', async () => {
-    const file = multerFile(m4aAudioBuffer(), 'clip.m4a', 'audio/mp4');
+    const file = uploadFile(audioUploads.m4a);
     await expect(defaultAudioFilePipe.transform(file)).resolves.toBe(file);
   });
 
   it('accepts Android-style mp42 audio', async () => {
-    const file = multerFile(mp42AudioBuffer(), 'clip.m4a', 'audio/mp4');
+    const file = uploadFile(audioUploads.mp42);
     await expect(defaultAudioFilePipe.transform(file)).resolves.toBe(file);
   });
 
   it('accepts isom audio', async () => {
-    const file = multerFile(isomAudioBuffer(), 'clip.m4a', 'audio/mp4');
+    const file = uploadFile(audioUploads.isom);
     await expect(defaultAudioFilePipe.transform(file)).resolves.toBe(file);
   });
 
   it('rejects wav', async () => {
-    const file = multerFile(wavBuffer(), 'clip.wav', 'audio/wav');
+    const file = uploadFile(audioUploads.wav);
     await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
   });
 
   it('rejects mp3', async () => {
-    const file = multerFile(mp3Buffer(), 'clip.mp3', 'audio/mpeg');
+    const file = uploadFile(audioUploads.mp3);
     await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
   });
 
@@ -59,15 +63,15 @@ describe('defaultAudioFilePipe', () => {
   });
 
   it('rejects png even when client declares audio/mp4', async () => {
-    const file = multerFile(pngBuffer(), 'clip.m4a', 'audio/mp4');
+    const file = uploadFile(audioUploads.pngAsMp4);
     await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
   });
 
   it('accepts a file one byte under the size cap', async () => {
     const file = multerFile(
       sizedM4aBuffer(AudioUpload.maxBytes - 1),
-      'clip.m4a',
-      'audio/mp4',
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
     );
     await expect(defaultAudioFilePipe.transform(file)).resolves.toBe(file);
   });
@@ -75,10 +79,36 @@ describe('defaultAudioFilePipe', () => {
   it('rejects a file at the size cap', async () => {
     const file = multerFile(
       sizedM4aBuffer(AudioUpload.maxBytes),
-      'clip.m4a',
-      'audio/mp4',
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
     );
     await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
+  });
+
+  it('rejects wav even when client declares audio/mp4', async () => {
+    const file = multerFile(
+      audioUploads.wav.buffer(),
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
+    );
+    await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
+  });
+
+  it('rejects an empty buffer', async () => {
+    const file = multerFile(
+      Buffer.alloc(0),
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
+    );
+    await expect(defaultAudioFilePipe.transform(file)).rejects.toThrow();
+  });
+
+  it('rejects a missing file', async () => {
+    await expect(
+      defaultAudioFilePipe.transform(
+        undefined as unknown as Express.Multer.File,
+      ),
+    ).rejects.toThrow();
   });
 });
 
@@ -89,15 +119,19 @@ describe('audioFilePipe custom maxBytes', () => {
   it('accepts a file one byte under the custom cap', async () => {
     const file = multerFile(
       sizedM4aBuffer(maxBytes - 1),
-      'clip.m4a',
-      'audio/mp4',
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
     );
 
     await expect(pipe.transform(file)).resolves.toBe(file);
   });
 
   it('rejects a file at the custom cap', async () => {
-    const file = multerFile(sizedM4aBuffer(maxBytes), 'clip.m4a', 'audio/mp4');
+    const file = multerFile(
+      sizedM4aBuffer(maxBytes),
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
+    );
 
     await expect(pipe.transform(file)).rejects.toThrow();
   });
@@ -105,8 +139,8 @@ describe('audioFilePipe custom maxBytes', () => {
   it('rejects a file over the custom cap that default pipe still accepts', async () => {
     const file = multerFile(
       sizedM4aBuffer(maxBytes + 1),
-      'clip.m4a',
-      'audio/mp4',
+      audioUploads.m4a.filename,
+      audioUploads.m4a.contentType,
     );
 
     await expect(pipe.transform(file)).rejects.toThrow();

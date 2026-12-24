@@ -2,13 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
-import {
-  m4aAudioBuffer,
-  mp42AudioBuffer,
-  pngBuffer,
-  sizedM4aBuffer,
-  wavBuffer,
-} from '@lobetrotter/test/fixtures/media';
+import { audioUploads, sizedM4aBuffer } from '@lobetrotter/test/fixtures/media';
 import { AudioUpload } from '@lobetrotter/media/application/adapters/http/pipes';
 
 describe('MediaController (e2e)', () => {
@@ -28,59 +22,52 @@ describe('MediaController (e2e)', () => {
     await app.close();
   });
 
-  it(`${baseUrl} POST accepts M4A audio`, () => {
+  async function postAudio(upload: {
+    buffer: () => Buffer;
+    filename: string;
+    contentType: string;
+  }) {
     return request(app.getHttpServer())
       .post(baseUrl)
-      .attach('file', m4aAudioBuffer(), {
-        filename: 'clip.m4a',
-        contentType: 'audio/mp4',
-      })
-      .expect(201)
-      .expect({ created: true });
+      .attach('file', upload.buffer(), {
+        filename: upload.filename,
+        contentType: upload.contentType,
+      });
+  }
+
+  it(`${baseUrl} POST accepts M4A audio`, async () => {
+    const response = await postAudio(audioUploads.m4a);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toStrictEqual({ created: true });
   });
 
-  it(`${baseUrl} POST accepts mp42 audio`, () => {
-    return request(app.getHttpServer())
-      .post(baseUrl)
-      .attach('file', mp42AudioBuffer(), {
-        filename: 'clip.m4a',
-        contentType: 'audio/mp4',
-      })
-      .expect(201)
-      .expect({ created: true });
+  it(`${baseUrl} POST accepts mp42 audio`, async () => {
+    const response = await postAudio(audioUploads.mp42);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toStrictEqual({ created: true });
   });
 
-  it(`${baseUrl} POST rejects wav`, () => {
-    return request(app.getHttpServer())
-      .post(baseUrl)
-      .attach('file', wavBuffer(), {
-        filename: 'clip.m4a',
-        contentType: 'audio/wav',
-      })
-      .expect(400);
+  it(`${baseUrl} POST rejects wav`, async () => {
+    expect((await postAudio(audioUploads.wav)).status).toBe(400);
   });
 
-  it(`${baseUrl} POST rejects png declared as audio/mp4`, () => {
-    return request(app.getHttpServer())
-      .post(baseUrl)
-      .attach('file', pngBuffer(), {
-        filename: 'clip.m4a',
-        contentType: 'audio/mp4',
-      })
-      .expect(400);
+  it(`${baseUrl} POST rejects png declared as audio/mp4`, async () => {
+    expect((await postAudio(audioUploads.pngAsMp4)).status).toBe(400);
   });
 
-  it(`${baseUrl} POST rejects missing file`, () => {
-    return request(app.getHttpServer()).post(baseUrl).expect(400);
+  it(`${baseUrl} POST rejects missing file`, async () => {
+    await request(app.getHttpServer()).post(baseUrl).expect(400);
   });
 
-  it(`${baseUrl} POST rejects oversize file`, () => {
-    return request(app.getHttpServer())
-      .post(baseUrl)
-      .attach('file', sizedM4aBuffer(AudioUpload.maxBytes), {
-        filename: 'clip.m4a',
-        contentType: 'audio/mp4',
-      })
-      .expect(413);
+  it(`${baseUrl} POST rejects oversize file`, async () => {
+    const response = await postAudio({
+      buffer: () => sizedM4aBuffer(AudioUpload.maxBytes),
+      filename: audioUploads.m4a.filename,
+      contentType: audioUploads.m4a.contentType,
+    });
+
+    expect(response.status).toBe(413);
   });
 });
