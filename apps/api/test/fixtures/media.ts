@@ -44,3 +44,36 @@ export function sizedM4aBuffer(size: number): Buffer {
   m4aAudioBuffer().copy(buffer);
   return buffer;
 }
+
+export const audioUploads = {
+  m4a: {
+    buffer: m4aAudioBuffer,
+    filename: 'clip.m4a',
+    contentType: 'audio/mp4',
+  },
+  mp42: {
+    buffer: mp42AudioBuffer,
+    filename: 'clip.m4a',
+    contentType: 'audio/mp4',
+  },
+  isom: {
+    buffer: isomAudioBuffer,
+    filename: 'clip.m4a',
+    contentType: 'audio/mp4',
+  },
+  wav: {
+    buffer: wavBuffer,
+    filename: 'clip.wav',
+    contentType: 'audio/wav',
+  },
+  mp3: {
+    buffer: mp3Buffer,
+    filename: 'clip.mp3',
+    contentType: 'audio/mpeg',
+  },
+  pngAsMp4: {
+    buffer: pngBuffer,
+    filename: 'clip.m4a',
+    contentType: 'audio/mp4',
+  },
+} as const;
