@@ -8,13 +8,22 @@ describe('MediaMapper', () => {
     const snapshot = media.snapshot();
 
     expect(MediaMapper.toPersistence(media)).toStrictEqual({
-      id: undefined,
+      id: snapshot.id,
       transcript: undefined,
       createdAt: snapshot.createdAt,
       url: undefined,
       status: Media.Status.Pending,
       type: Media.Type.Audio,
     });
+  });
+
+  it('maps a stored url to persistence', () => {
+    const media = Media.create();
+    media.updateUrl('87976C84-F19F-449A-BE5D-9A19590C2514');
+
+    expect(MediaMapper.toPersistence(media).url).toBe(
+      '87976C84-F19F-449A-BE5D-9A19590C2514',
+    );
   });
 
   it('maps a database record to domain media', () => {
