@@ -4,6 +4,8 @@ import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
 import { audioUploads, sizedM4aBuffer } from '@lobetrotter/test/fixtures/media';
 import { AudioUpload } from '@lobetrotter/media/application/adapters/http/pipes';
+import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos';
+import { Media } from '@lobetrotter/media/domain/model';
 
 describe('MediaController (e2e)', () => {
   let app: INestApplication;
@@ -35,18 +37,44 @@ describe('MediaController (e2e)', () => {
       });
   }
 
+  function expectCreated(body: unknown) {
+    const parsed = createMediaResponseSchema.parse(body);
+    expect(parsed.status).toBe(Media.Status.Pending);
+    expect(parsed.type).toBe(Media.Type.Audio);
+    return parsed;
+  }
+
   it(`${baseUrl} POST accepts M4A audio`, async () => {
     const response = await postAudio(audioUploads.m4a);
 
     expect(response.status).toBe(201);
-    expect(response.body).toStrictEqual({ created: true });
+    expectCreated(response.body);
   });
 
   it(`${baseUrl} POST accepts mp42 audio`, async () => {
     const response = await postAudio(audioUploads.mp42);
 
     expect(response.status).toBe(201);
-    expect(response.body).toStrictEqual({ created: true });
+    expectCreated(response.body);
+  });
+
+  it(`${baseUrl} POST accepts isom audio`, async () => {
+    const response = await postAudio(audioUploads.isom);
+
+    expect(response.status).toBe(201);
+    expectCreated(response.body);
+  });
+
+  it(`${baseUrl} POST assigns a new id per upload`, async () => {
+    const first = await postAudio(audioUploads.m4a);
+    const second = await postAudio(audioUploads.m4a);
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+
+    expect(expectCreated(first.body).id).not.toBe(
+      expectCreated(second.body).id,
+    );
   });
 
   it(`${baseUrl} POST rejects wav`, async () => {
