@@ -1,4 +1,7 @@
 {
+  "globalSetup": "./e2e/setup.ts",
+  "globalTeardown": "./e2e/teardown.ts",
+  "setupFilesAfterEnv": ["./e2e/isolate.ts"],
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
