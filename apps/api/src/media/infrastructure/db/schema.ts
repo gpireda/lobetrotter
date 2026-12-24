@@ -1,4 +1,5 @@
 import { Media, MediaStatus, MediaType } from '@lobetrotter/media/domain/model';
+import { defineRelations } from 'drizzle-orm';
 import { pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const mediaType = pgEnum(
@@ -21,5 +22,6 @@ export const mediaTable = pgTable('media', {
   type: mediaType().default(Media.Type.Audio).notNull(),
 });
 
+export const relations = defineRelations({ mediaTable });
 export type MediaRecord = typeof mediaTable.$inferSelect;
 export type NewMediaRecord = typeof mediaTable.$inferInsert;

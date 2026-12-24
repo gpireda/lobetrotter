@@ -7,6 +7,7 @@ import { MediaController } from '@lobetrotter/media/application/adapters/http';
 import { MediaService } from '@lobetrotter/media/domain/services';
 import { DrizzleMediaRepository } from '@lobetrotter/media/infrastructure/repositories';
 import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
+import { relations } from '@lobetrotter/media/infrastructure/db/schema';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         drizzle,
+        relations,
         connection: {
           connectionString: config.getOrThrow('DATABASE_URL', { infer: true }),
           max: 10,
