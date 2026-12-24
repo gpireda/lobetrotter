@@ -23,4 +23,22 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    files: ['**/*.ts'],
+    ignores: ['**/index.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.',
+              message:
+                'Use @lobetrotter/* aliases instead of relative imports.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
