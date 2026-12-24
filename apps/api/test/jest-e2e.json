@@ -7,6 +7,8 @@
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "moduleNameMapper": {
+    "^@lobetrotter/app$": "<rootDir>/../src/app.module.ts",
+    "^@lobetrotter/config/(.*)$": "<rootDir>/../src/config/$1",
     "^@lobetrotter/media/(.*)$": "<rootDir>/../src/media/$1",
     "^@lobetrotter/test/(.*)$": "<rootDir>/$1"
   }

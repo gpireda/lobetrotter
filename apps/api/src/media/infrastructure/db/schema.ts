@@ -1,5 +1,5 @@
+import { Media, MediaStatus, MediaType } from '@lobetrotter/media/domain/model';
 import { pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import { Media, MediaStatus, MediaType } from '../../domain/model';
 
 export const mediaType = pgEnum(
   'type',
