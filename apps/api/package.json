@@ -86,7 +86,12 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "**/*.(t|j)s",
+      "!app.module.ts",
+      "!main.ts",
+      "!config/env.schema.ts",
+      "!media/infrastructure/db/drizzle.config.ts",
+      "!media/infrastructure/repositories/index.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
