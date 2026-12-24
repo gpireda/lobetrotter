@@ -1,8 +1,9 @@
+import type {} from 'multer';
 import {
-  audioFilePipe,
   AudioUpload,
+  audioFilePipe,
   defaultAudioFilePipe,
-} from './audio-file.pipe';
+} from '@lobetrotter/media/application/adapters/http/pipes';
 import {
   audioUploads,
   pngBuffer,

@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from '../../../src/app.module';
 import { audioUploads, sizedM4aBuffer } from '@lobetrotter/test/fixtures/media';
 import { AudioUpload } from '@lobetrotter/media/application/adapters/http/pipes';
+import { AppModule } from '@lobetrotter/app';
 import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos';
 import { Media } from '@lobetrotter/media/domain/model';
 

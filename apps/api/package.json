@@ -91,6 +91,8 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
     "moduleNameMapper": {
+      "^@lobetrotter/app": "<rootDir>/../src/app.module.ts",
+      "^@lobetrotter/config/(.*)$": "<rootDir>/../src/config/$1",
       "^@lobetrotter/media/(.*)$": "<rootDir>/media/$1",
       "^@lobetrotter/test/(.*)$": "<rootDir>/../test/$1"
     }

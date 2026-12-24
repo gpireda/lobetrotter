@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from 'drizzle-kit';
-import { parseMigrationEnv } from '../../../config/env.schema';
+import { parseMigrationEnv } from '@lobetrotter/config/env.schema';
 
 const env = parseMigrationEnv(process.env);
 

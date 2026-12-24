@@ -16,7 +16,7 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["jest", "node"],
     "paths": {
-      "@lobetrotter/media": ["./src/media/index.ts"],
+      "@lobetrotter/app": ["./src/app.module.ts"],
       "@lobetrotter/media/*": ["./src/media/*"],
       "@lobetrotter/config/*": ["./src/config/*"],
       "@lobetrotter/test/*": ["./test/*"]

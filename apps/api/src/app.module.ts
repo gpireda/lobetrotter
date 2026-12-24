@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { envSchema, type Env } from './config/env.schema';
-import { MediaController } from './media/application/adapters/http';
-import { MediaService } from './media/domain/services';
-import { DrizzleMediaRepository } from './media/infrastructure/repositories';
-import { MEDIA_REPOSITORY } from './media/domain/repositories';
+import { envSchema, type Env } from '@lobetrotter/config/env.schema';
+import { MediaController } from '@lobetrotter/media/application/adapters/http';
+import { MediaService } from '@lobetrotter/media/domain/services';
+import { DrizzleMediaRepository } from '@lobetrotter/media/infrastructure/repositories';
+import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
 
 @Module({
   imports: [
