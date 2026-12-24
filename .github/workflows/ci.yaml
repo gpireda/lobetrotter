@@ -98,7 +98,7 @@ jobs:
 
       - name: Unit tests
         id: unit
-        run: pnpm exec turbo run test --filter=api
+        run: pnpm exec turbo run test:cov --filter=api
 
       - name: Migrations
         id: migrate
@@ -122,6 +122,30 @@ jobs:
             const migrate = '${{ steps.migrate.outcome }}';
             const e2e = '${{ steps.e2e.outcome }}';
 
+            const fs = require('fs');
+            const summaryPath = 'apps/api/coverage/coverage-summary.json';
+            const pct = (metric) =>
+              metric && typeof metric.pct === 'number' ? `${metric.pct}%` : 'n/a';
+            let coverageRows = [
+              '| Metric | Percent |',
+              '| --- | --- |',
+              '| Statements | n/a |',
+              '| Branches | n/a |',
+              '| Functions | n/a |',
+              '| Lines | n/a |',
+            ];
+            if (fs.existsSync(summaryPath)) {
+              const total = JSON.parse(fs.readFileSync(summaryPath, 'utf8')).total;
+              coverageRows = [
+                '| Metric | Percent |',
+                '| --- | --- |',
+                `| Statements | ${pct(total.statements)} |`,
+                `| Branches | ${pct(total.branches)} |`,
+                `| Functions | ${pct(total.functions)} |`,
+                `| Lines | ${pct(total.lines)} |`,
+              ];
+            }
+
             const body = [
               marker,
               '## API CI',
@@ -132,6 +156,10 @@ jobs:
               `| Unit tests | ${icon(unit)} ${unit} |`,
               `| Migrations | ${icon(migrate)} ${migrate} |`,
               `| E2E tests | ${icon(e2e)} ${e2e} |`,
+              '',
+              '## Coverage',
+              '',
+              ...coverageRows,
               '',
               `[Run logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
             ].join('\n');

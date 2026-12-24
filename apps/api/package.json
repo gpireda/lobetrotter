@@ -94,6 +94,7 @@
       "!media/infrastructure/repositories/index.ts"
     ],
     "coverageDirectory": "../coverage",
+    "coverageReporters": ["text", "lcov", "json-summary"],
     "testEnvironment": "node",
     "moduleNameMapper": {
       "^@lobetrotter/app": "<rootDir>/../src/app.module.ts",
