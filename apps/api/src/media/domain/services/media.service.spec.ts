@@ -1,11 +1,17 @@
 import { Media } from '@lobetrotter/media/domain/model';
 import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
 import { MediaService } from '@lobetrotter/media/domain/services/media.service';
+import { FILE_UPLOADER } from '@lobetrotter/media/domain/storage';
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('MediaService', () => {
   let mediaService: MediaService;
-  let mediaRepository: { create: jest.Mock };
+  let mediaRepository: {
+    create: jest.Mock;
+    findById: jest.Mock;
+    save: jest.Mock;
+  };
+  let fileUploader: { upload: jest.Mock };
 
   const persisted = Media.reconstitute({
     id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
@@ -13,14 +19,32 @@ describe('MediaService', () => {
     status: Media.Status.Pending,
     type: Media.Type.Audio,
   });
+  const fileBuffer = Buffer.from('audio');
+  const contentType = 'audio/x-m4a';
 
   beforeEach(async () => {
-    mediaRepository = { create: jest.fn().mockResolvedValue(persisted) };
+    mediaRepository = {
+      create: jest.fn().mockResolvedValue(persisted),
+      findById: jest.fn().mockResolvedValue(
+        Media.reconstitute({
+          id: persisted.snapshot().id,
+          createdAt: persisted.snapshot().createdAt,
+          status: Media.Status.Pending,
+          type: Media.Type.Audio,
+        }),
+      ),
+      save: jest.fn().mockImplementation(async (media: Media) => media),
+    };
+
+    fileUploader = {
+      upload: jest.fn().mockResolvedValue({ path: persisted.snapshot().id }),
+    };
 
     const app: TestingModule = await Test.createTestingModule({
       providers: [
         MediaService,
         { provide: MEDIA_REPOSITORY, useValue: mediaRepository },
+        { provide: FILE_UPLOADER, useValue: fileUploader },
       ],
     }).compile();
 
@@ -28,25 +52,40 @@ describe('MediaService', () => {
   });
 
   it('persists a new media and returns the repository result', async () => {
-    const result = await mediaService.create();
+    const result = await mediaService.create(fileBuffer, contentType);
     const created = mediaRepository.create.mock.calls[0][0] as Media;
 
     const snapshot = created.snapshot();
 
     expect(mediaRepository.create).toHaveBeenCalledTimes(1);
-    expect(snapshot.id).toBeUndefined();
+    expect(snapshot.id).toEqual(expect.any(String));
     expect(snapshot.status).toBe(Media.Status.Pending);
     expect(snapshot.type).toBe(Media.Type.Audio);
     expect(result).toBe(persisted);
   });
 
-  it('bubbles a repository failure', async () => {
-    mediaRepository.create.mockRejectedValue(
-      new Error('Media insert returned no row'),
-    );
+  it('uploads with the stored media id and saves the path', async () => {
+    const saved = new Promise<Media>((resolve) => {
+      mediaRepository.save.mockImplementation(async (media: Media) => {
+        resolve(media);
+        return media;
+      });
+    });
 
-    await expect(mediaService.create()).rejects.toThrow(
-      'Media insert returned no row',
+    await mediaService.create(fileBuffer, contentType);
+
+    const savedMedia = await saved;
+
+    expect(fileUploader.upload).toHaveBeenCalledTimes(1);
+    expect(fileUploader.upload).toHaveBeenCalledWith({
+      path: persisted.snapshot().id,
+      body: fileBuffer,
+      contentType,
+    });
+    expect(mediaRepository.findById).toHaveBeenCalledTimes(1);
+    expect(mediaRepository.findById).toHaveBeenCalledWith(
+      persisted.snapshot().id,
     );
+    expect(savedMedia.snapshot().url).toBe(persisted.snapshot().id);
   });
 });

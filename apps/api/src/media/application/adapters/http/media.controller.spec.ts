@@ -15,6 +15,12 @@ describe('MediaController', () => {
     status: Media.Status.Pending,
     type: Media.Type.Audio,
   });
+  const file = {
+    buffer: Buffer.from('audio'),
+    mimetype: 'audio/x-m4a',
+    originalname: 'clip.m4a',
+    size: 5,
+  } as Parameters<MediaController['create']>[0];
 
   beforeEach(async () => {
     mediaService = { create: jest.fn().mockResolvedValue(persisted) };
@@ -28,10 +34,13 @@ describe('MediaController', () => {
   });
 
   it('returns the create response dto', async () => {
-    const file = {} as Parameters<MediaController['create']>[0];
     const result = await mediaController.create(file);
 
     expect(mediaService.create).toHaveBeenCalledTimes(1);
+    expect(mediaService.create).toHaveBeenCalledWith(
+      file.buffer,
+      file.mimetype,
+    );
     expect(result).toStrictEqual({
       id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
       createdAt: new Date('2026-12-23T23:21:05.341Z').toISOString(),
@@ -42,8 +51,14 @@ describe('MediaController', () => {
   });
 
   it('rejects a persisted media without id', async () => {
-    mediaService.create.mockResolvedValue(Media.create());
-    const file = {} as Parameters<MediaController['create']>[0];
+    mediaService.create.mockResolvedValue({
+      snapshot: () => ({
+        id: undefined,
+        status: Media.Status.Pending,
+        type: Media.Type.Audio,
+        createdAt: new Date('2026-12-23T23:21:05.341Z'),
+      }),
+    });
 
     await expect(mediaController.create(file)).rejects.toBeInstanceOf(
       z.ZodError,
@@ -52,7 +67,6 @@ describe('MediaController', () => {
 
   it('bubbles a service failure', async () => {
     mediaService.create.mockRejectedValue(new Error('persist failed'));
-    const file = {} as Parameters<MediaController['create']>[0];
 
     await expect(mediaController.create(file)).rejects.toThrow(
       'persist failed',

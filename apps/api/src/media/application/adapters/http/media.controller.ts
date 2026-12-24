@@ -1,6 +1,7 @@
 import type {} from 'multer';
 import {
   Controller,
+  Logger,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -20,6 +21,8 @@ const FILE_INTERCEPTOR_LIMIT = AudioUpload.maxBytes - 1;
 
 @Controller('/v1/media')
 export class MediaController {
+  private readonly logger = new Logger(MediaController.name);
+
   constructor(private readonly mediaService: MediaService) {}
 
   @Post('/')
@@ -29,11 +32,16 @@ export class MediaController {
     }),
   )
   async create(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     @UploadedFile(defaultAudioFilePipe) file: Express.Multer.File,
   ): Promise<CreateMediaResponseDto> {
-    const media = await this.mediaService.create();
+    this.logger.log(
+      `POST /v1/media filename=${file.originalname} size=${file.size} mimetype=${file.mimetype}`,
+    );
+
+    const media = await this.mediaService.create(file.buffer, file.mimetype);
     const { id, status, type, createdAt } = media.snapshot();
+
+    this.logger.log(`POST /v1/media created id=${id} status=${status}`);
 
     return createMediaResponseSchema.parse({
       id,

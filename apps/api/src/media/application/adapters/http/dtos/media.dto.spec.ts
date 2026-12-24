@@ -31,6 +31,13 @@ describe('createMediaResponseSchema', () => {
     ).toBe(false);
   });
 
+  it('rejects an unknown type', () => {
+    expect(
+      createMediaResponseSchema.safeParse({ ...valid, type: 'UNKNOWN' })
+        .success,
+    ).toBe(false);
+  });
+
   it('rejects a Date createdAt', () => {
     expect(
       createMediaResponseSchema.safeParse({
