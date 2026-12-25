@@ -1,17 +1,36 @@
-import { StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
+import { BottomTabInset, Space } from "@/constants/theme";
+import { useMediaList } from "@/view-models/use-media-list";
+import MediaCard from "@/components/media-card";
 
 export default function HomeScreen() {
+  const { media, isLoaded, isEmpty } = useMediaList();
+
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView type="canvas" style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedText type="title" style={styles.title}>
-          Welcome to&nbsp;Lobetrotter
+        <ThemedText accessibilityRole="header" type="subtitle">
+          Field Notes
         </ThemedText>
+
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.feed}
+        >
+          {isLoaded && isEmpty && (
+            <ThemedText themeColor="textMuted">
+              Record a voice memo to add a note.
+            </ThemedText>
+          )}
+
+          {media.map((item) => (
+            <MediaCard {...item} key={item.id} />
+          ))}
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -20,18 +39,15 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    flexDirection: "row",
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: "center",
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    paddingHorizontal: Space.screenX,
+    paddingTop: Space.screenX,
+    gap: Space.stackCards,
   },
-  title: {
-    textAlign: "center",
+  feed: {
+    gap: Space.stackCards,
+    paddingBottom: BottomTabInset + Space.stackCards,
   },
 });
