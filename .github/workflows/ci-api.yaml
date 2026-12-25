@@ -1,0 +1,92 @@
+name: API CI
+
+on:
+  workflow_call:
+    outputs:
+      lint:
+        description: Lint step outcome
+        value: ${{ jobs.api.outputs.lint }}
+      unit:
+        description: Unit tests step outcome
+        value: ${{ jobs.api.outputs.unit }}
+      migrate:
+        description: Migrations step outcome
+        value: ${{ jobs.api.outputs.migrate }}
+      e2e:
+        description: E2E tests step outcome
+        value: ${{ jobs.api.outputs.e2e }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_UI: stream
+
+jobs:
+  api:
+    name: api
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      lint: ${{ steps.lint.outcome }}
+      unit: ${{ steps.unit.outcome }}
+      migrate: ${{ steps.migrate.outcome }}
+      e2e: ${{ steps.e2e.outcome }}
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: lobetrotter
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lobetrotter"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:password@localhost:5432/lobetrotter
+      PORT: 3000
+      SUPABASE_MEDIA_BUCKET: lobetrotter-media
+      SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
+      SUPABASE_URL: https://example.supabase.co
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        id: lint
+        run: pnpm exec turbo run lint --filter=api
+
+      - name: Unit tests
+        id: unit
+        run: pnpm exec turbo run test:cov --filter=api
+
+      - name: Upload API coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-coverage
+          path: apps/api/coverage/coverage-summary.json
+          if-no-files-found: ignore
+
+      - name: Migrations
+        id: migrate
+        run: pnpm --filter api db:migrate
+
+      - name: E2E tests
+        id: e2e
+        env:
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/lobetrotter_test
+        run: pnpm exec turbo run test:e2e --filter=api
