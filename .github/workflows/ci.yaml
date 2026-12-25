@@ -40,6 +40,8 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - '.github/workflows/ci.yaml'
+              - '.github/workflows/ci-api.yaml'
+              - '.github/workflows/ci-client.yaml'
             client:
               - 'apps/client/**'
               - 'package.json'
@@ -47,6 +49,8 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - '.github/workflows/ci.yaml'
+              - '.github/workflows/ci-api.yaml'
+              - '.github/workflows/ci-client.yaml'
             worker:
               - 'apps/worker/**'
               - 'package.json'
@@ -54,128 +58,136 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - '.github/workflows/ci.yaml'
+              - '.github/workflows/ci-api.yaml'
+              - '.github/workflows/ci-client.yaml'
 
   api:
     name: api
     needs: changes
     if: needs.changes.outputs.api == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-api.yaml
+
+  client:
+    name: client
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-client.yaml
+
+  comment:
+    name: coverage comments
+    needs: [changes, api, client]
+    if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
-    services:
-      postgres:
-        image: postgres:19
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: lobetrotter
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d lobetrotter"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:password@localhost:5432/lobetrotter
-      PORT: 3000
-      SUPABASE_MEDIA_BUCKET: lobetrotter-media
-      SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
-      SUPABASE_URL: https://example.supabase.co
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/download-artifact@v4
+        if: needs.api.result != 'skipped'
         with:
-          node-version: 26
-          cache: pnpm
+          name: api-coverage
+          path: apps/api/coverage
+        continue-on-error: true
 
-      - name: Install
-        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        if: needs.client.result != 'skipped'
+        with:
+          name: client-coverage
+          path: apps/client/coverage
+        continue-on-error: true
 
-      - name: Lint
-        id: lint
-        run: pnpm exec turbo run lint --filter=api
-
-      - name: Unit tests
-        id: unit
-        run: pnpm exec turbo run test:cov --filter=api
-
-      - name: Migrations
-        id: migrate
-        run: pnpm --filter api db:migrate
-
-      - name: E2E tests
-        id: e2e
-        env:
-          DATABASE_URL: postgresql://postgres:password@localhost:5432/lobetrotter_test
-        run: pnpm exec turbo run test:e2e --filter=api
-
-      - name: Comment with API results
-        if: always() && github.event_name == 'pull_request'
+      - name: Comment with CI results
         uses: actions/github-script@v9
         with:
           script: |
-            const marker = '<!-- lobetrotter-api-ci -->';
+            const marker = '<!-- lobetrotter-ci -->';
             const icon = (outcome) =>
               outcome === 'success' ? '✅' : outcome === 'failure' ? '❌' : '⏭️';
-
-            const lint = '${{ steps.lint.outcome }}';
-            const unit = '${{ steps.unit.outcome }}';
-            const migrate = '${{ steps.migrate.outcome }}';
-            const e2e = '${{ steps.e2e.outcome }}';
-
             const fs = require('fs');
-            const summaryPath = 'apps/api/coverage/coverage-summary.json';
             const pct = (metric) =>
               metric && typeof metric.pct === 'number' ? `${metric.pct}%` : 'n/a';
-            let coverageRows = [
-              '| Metric | Percent |',
-              '| --- | --- |',
-              '| Statements | n/a |',
-              '| Branches | n/a |',
-              '| Functions | n/a |',
-              '| Lines | n/a |',
-            ];
-            if (fs.existsSync(summaryPath)) {
-              const total = JSON.parse(fs.readFileSync(summaryPath, 'utf8')).total;
-              coverageRows = [
+            const coverageTable = (summaryPath) => {
+              let rows = [
                 '| Metric | Percent |',
                 '| --- | --- |',
-                `| Statements | ${pct(total.statements)} |`,
-                `| Branches | ${pct(total.branches)} |`,
-                `| Functions | ${pct(total.functions)} |`,
-                `| Lines | ${pct(total.lines)} |`,
+                '| Statements | n/a |',
+                '| Branches | n/a |',
+                '| Functions | n/a |',
+                '| Lines | n/a |',
               ];
+              if (fs.existsSync(summaryPath)) {
+                const total = JSON.parse(fs.readFileSync(summaryPath, 'utf8')).total;
+                rows = [
+                  '| Metric | Percent |',
+                  '| --- | --- |',
+                  `| Statements | ${pct(total.statements)} |`,
+                  `| Branches | ${pct(total.branches)} |`,
+                  `| Functions | ${pct(total.functions)} |`,
+                  `| Lines | ${pct(total.lines)} |`,
+                ];
+              }
+              return rows;
+            };
+
+            const lines = [marker, '## CI', ''];
+
+            if ('${{ needs.api.result }}' !== 'skipped') {
+              const lint = '${{ needs.api.outputs.lint }}';
+              const unit = '${{ needs.api.outputs.unit }}';
+              const migrate = '${{ needs.api.outputs.migrate }}';
+              const e2e = '${{ needs.api.outputs.e2e }}';
+              lines.push(
+                '## API CI',
+                '',
+                '| Step | Result |',
+                '| --- | --- |',
+                `| Lint | ${icon(lint)} ${lint} |`,
+                `| Unit tests | ${icon(unit)} ${unit} |`,
+                `| Migrations | ${icon(migrate)} ${migrate} |`,
+                `| E2E tests | ${icon(e2e)} ${e2e} |`,
+                '',
+                '## API coverage',
+                '',
+                ...coverageTable('apps/api/coverage/coverage-summary.json'),
+                '',
+              );
             }
 
-            const body = [
-              marker,
-              '## API CI',
-              '',
-              '| Step | Result |',
-              '| --- | --- |',
-              `| Lint | ${icon(lint)} ${lint} |`,
-              `| Unit tests | ${icon(unit)} ${unit} |`,
-              `| Migrations | ${icon(migrate)} ${migrate} |`,
-              `| E2E tests | ${icon(e2e)} ${e2e} |`,
-              '',
-              '## Coverage',
-              '',
-              ...coverageRows,
-              '',
-              `[Run logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
-            ].join('\n');
+            if ('${{ needs.client.result }}' !== 'skipped') {
+              const typecheck = '${{ needs.client.outputs.typecheck }}';
+              const test = '${{ needs.client.outputs.test }}';
+              lines.push(
+                '## Client CI',
+                '',
+                '| Step | Result |',
+                '| --- | --- |',
+                `| Typecheck | ${icon(typecheck)} ${typecheck} |`,
+                `| Tests | ${icon(test)} ${test} |`,
+                '',
+                '## Client coverage',
+                '',
+                ...coverageTable('apps/client/coverage/coverage-summary.json'),
+                '',
+              );
+            }
 
+            lines.push(
+              `[Run logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+            );
+
+            const body = lines.join('\n');
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
             });
             const existing = comments.find((comment) =>
-              comment.body?.includes(marker),
+              comment.body?.includes(marker) ||
+              comment.body?.includes('<!-- lobetrotter-api-ci -->'),
             );
 
             if (existing) {
@@ -193,27 +205,3 @@ jobs:
                 body,
               });
             }
-
-  client:
-    name: client
-    needs: changes
-    if: needs.changes.outputs.client == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate Expo types
-        working-directory: apps/client
-        run: pnpm exec expo customize tsconfig.json
-
-      - name: Typecheck
-        id: typecheck
-        run: pnpm exec turbo run typecheck --filter=client

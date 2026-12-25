@@ -1,0 +1,57 @@
+name: Client CI
+
+on:
+  workflow_call:
+    outputs:
+      typecheck:
+        description: Typecheck step outcome
+        value: ${{ jobs.client.outputs.typecheck }}
+      test:
+        description: Tests step outcome
+        value: ${{ jobs.client.outputs.test }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_UI: stream
+
+jobs:
+  client:
+    name: client
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      typecheck: ${{ steps.typecheck.outcome }}
+      test: ${{ steps.test.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Expo types
+        working-directory: apps/client
+        run: pnpm exec expo customize tsconfig.json
+
+      - name: Typecheck
+        id: typecheck
+        run: pnpm exec turbo run typecheck --filter=client
+
+      - name: Tests
+        id: test
+        run: pnpm exec turbo run test:cov --filter=client
+
+      - name: Upload client coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-coverage
+          path: apps/client/coverage/coverage-summary.json
+          if-no-files-found: ignore
