@@ -19,7 +19,13 @@
     },
     "typecheck": {
       "outputs": [],
-      "inputs": ["src/**", "app.json", "package.json", "tsconfig.json"]
+      "inputs": [
+        "src/**",
+        "__tests__/**",
+        "app.json",
+        "package.json",
+        "tsconfig.json"
+      ]
     },
     "test": {
       "outputs": ["coverage/**"],
