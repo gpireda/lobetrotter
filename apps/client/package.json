@@ -39,9 +39,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "lint": "expo lint",
-    "test": "jest",
-    "test:cov": "jest --coverage",
-    "test:watch": "jest --watch",
+    "test": "TZ=UTC LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 jest",
+    "test:cov": "TZ=UTC LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 jest --coverage",
+    "test:watch": "TZ=UTC LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 jest --watch",
     "typecheck": "tsc --noEmit"
   },
   "jest": {
