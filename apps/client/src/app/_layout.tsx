@@ -1,3 +1,4 @@
+import { MediaProvider } from "@/state/media";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
@@ -12,9 +13,13 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
   }, []);
 
+  const theme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }} />
+    <ThemeProvider value={theme}>
+      <MediaProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </MediaProvider>
     </ThemeProvider>
   );
 }
