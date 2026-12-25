@@ -14,7 +14,6 @@
     "client:dev": "pnpm --filter client dev",
     "client:ios": "pnpm --filter client ios",
     "client:android": "pnpm --filter client android",
-    "client:web": "pnpm --filter client web",
     "client:lint": "pnpm --filter client lint",
     "compose:up": "docker compose up --build --watch",
     "compose:down": "docker compose down",
