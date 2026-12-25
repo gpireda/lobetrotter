@@ -19,20 +19,27 @@
     },
     "typecheck": {
       "outputs": [],
+      "inputs": ["src/**", "app.json", "package.json", "tsconfig.json"]
+    },
+    "test": {
+      "outputs": ["coverage/**"],
       "inputs": [
         "src/**",
-        "app.json",
+        "test/**",
+        "__tests__/**",
         "package.json",
         "tsconfig.json"
       ]
     },
-    "test": {
-      "outputs": ["coverage/**"],
-      "inputs": ["src/**", "test/**", "package.json", "tsconfig.json"]
-    },
     "test:cov": {
       "outputs": ["coverage/**"],
-      "inputs": ["src/**", "test/**", "package.json", "tsconfig.json"]
+      "inputs": [
+        "src/**",
+        "test/**",
+        "__tests__/**",
+        "package.json",
+        "tsconfig.json"
+      ]
     },
     "test:e2e": {
       "cache": false,
