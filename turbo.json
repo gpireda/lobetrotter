@@ -17,6 +17,15 @@
         ".prettierrc"
       ]
     },
+    "typecheck": {
+      "outputs": [],
+      "inputs": [
+        "src/**",
+        "app.json",
+        "package.json",
+        "tsconfig.json"
+      ]
+    },
     "test": {
       "outputs": ["coverage/**"],
       "inputs": ["src/**", "test/**", "package.json", "tsconfig.json"]
