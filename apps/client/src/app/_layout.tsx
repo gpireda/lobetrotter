@@ -7,7 +7,7 @@ import { useRecordAudioSheet } from "@/view-models/use-record-audio-sheet";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { Alert, useColorScheme } from "react-native";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -55,6 +55,44 @@ function RecordAudioSheetBinding({
 }) {
   const sheet = useRecordAudioSheet({ isPresented, onDismiss });
 
+  function confirmDiscard() {
+    Alert.alert(
+      "Discard recording?",
+      "The current timer and recording will be discarded.",
+      [
+        { text: "Keep", style: "cancel" },
+        {
+          text: "Discard",
+          style: "destructive",
+          onPress: () => sheet.discard(),
+        },
+      ],
+    );
+  }
+
+  function handleCancel() {
+    if (sheet.needsDiscardConfirm) {
+      confirmDiscard();
+      return;
+    }
+
+    sheet.dismiss();
+  }
+
+  function handleBackdropPressed() {
+    if (sheet.isRecording) {
+      sheet.toggleRecording();
+      return;
+    }
+
+    if (sheet.isReviewing) {
+      confirmDiscard();
+      return;
+    }
+
+    sheet.dismiss();
+  }
+
   return (
     <RecordAudioSheet
       canSave={sheet.canSave}
@@ -65,8 +103,8 @@ function RecordAudioSheetBinding({
       isRecording={sheet.isRecording}
       isReviewing={sheet.isReviewing}
       levels={sheet.levels}
-      onBackdropPress={sheet.dismiss}
-      onCancel={sheet.dismiss}
+      onBackdropPress={handleBackdropPressed}
+      onCancel={handleCancel}
       onSave={sheet.save}
       onTitleChange={sheet.setTitle}
       onTogglePlayback={sheet.togglePlayback}
