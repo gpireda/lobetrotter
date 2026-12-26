@@ -7,6 +7,10 @@ import { PropsWithChildren } from "react";
 import { MediaProvider, useMedia } from "@/state/media";
 import { MediaStatus } from "@/models/media";
 
+jest.mock("@/services/media-store", () => ({
+  insertMedia: jest.fn(async () => undefined),
+}));
+
 type RecorderDouble = {
   isRecording: boolean;
   uri: string | null;
