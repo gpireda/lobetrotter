@@ -1,5 +1,6 @@
+import AppTabs from "@/components/app-tabs";
 import { MediaProvider } from "@/state/media";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
@@ -18,7 +19,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <MediaProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <AppTabs />
       </MediaProvider>
     </ThemeProvider>
   );
