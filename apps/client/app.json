@@ -34,7 +34,8 @@
         {
           "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone to record voice memos."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

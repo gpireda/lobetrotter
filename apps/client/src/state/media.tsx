@@ -1,4 +1,5 @@
 import { Media } from "@/models/media";
+import { insertMedia } from "@/services/media-store";
 import {
   createContext,
   PropsWithChildren,
@@ -21,6 +22,8 @@ export function MediaProvider({ children }: PropsWithChildren) {
 
   const value = useMemo(() => {
     const addMedia = async (media: Media) => {
+      await insertMedia(media);
+
       setMedia((current) => {
         const clone = structuredClone(current);
         clone.unshift(media);

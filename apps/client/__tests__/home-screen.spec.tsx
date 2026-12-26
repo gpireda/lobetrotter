@@ -4,6 +4,10 @@ import { mediaFixture } from "@/test/media-fixture";
 import { act, render, screen, userEvent } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 
+jest.mock("@/services/media-store", () => ({
+  insertMedia: jest.fn(async () => undefined),
+}));
+
 describe("HomeScreen", () => {
   it("shows empty copy when the list is loaded and empty", async () => {
     await render(
@@ -42,7 +46,16 @@ function SeedCard() {
   const { addMedia } = useMedia();
 
   return (
-    <Pressable onPress={() => addMedia(mediaFixture({ title: "Seeded note" }))}>
+    <Pressable
+      onPress={() =>
+        addMedia(
+          mediaFixture({
+            title: "Seeded note",
+            uri: "file://documents/audio/seed.m4a",
+          }),
+        )
+      }
+    >
       <Text>Seed</Text>
     </Pressable>
   );

@@ -4,6 +4,10 @@ import { useMediaList } from "@/view-models/use-media-list";
 import { act, renderHook } from "@testing-library/react-native";
 import { PropsWithChildren } from "react";
 
+jest.mock("@/services/media-store", () => ({
+  insertMedia: jest.fn(async () => undefined),
+}));
+
 describe("useMediaList", () => {
   it("is empty after the provider mounts", async () => {
     const { result } = await renderHook(() => useMediaList(), { wrapper });
@@ -22,7 +26,12 @@ describe("useMediaList", () => {
       { wrapper },
     );
 
-    await act(async () => await result.current.media.addMedia(mediaFixture()));
+    await act(
+      async () =>
+        await result.current.media.addMedia(
+          mediaFixture({ uri: "file://documents/audio/1.m4a" }),
+        ),
+    );
 
     expect(result.current.list.isEmpty).toBe(false);
     expect(result.current.list.media).toHaveLength(1);
