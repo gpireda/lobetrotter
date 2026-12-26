@@ -24,6 +24,8 @@ export type Media = {
   title: string;
   transcription?: string;
   type: MediaType;
+
+  uri?: string;
 };
 
 export const DEFAULT_MEDIA_TITLE = "Voice memo";
