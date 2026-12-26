@@ -91,7 +91,7 @@ function sheetProps(
     isReviewing: false,
     isPlaying: false,
     tickLabel: "00:00",
-    levels: [0.12, 0.12],
+    levels: [-160, -160],
     error: null,
     canSave: false,
     onTitleChange: jest.fn(),
