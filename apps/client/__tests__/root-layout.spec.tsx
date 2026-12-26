@@ -1,6 +1,7 @@
 import HomeScreen from "@/app";
 import RootLayout from "@/app/_layout";
 import CaptureScreen from "@/app/capture";
+import { AudioPlayer, AudioRecorder, RecorderState } from "expo-audio";
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { ReactNode } from "react";
 
@@ -25,6 +26,63 @@ jest.mock("@expo/ui", () => {
     ),
   };
 });
+
+type RecorderDouble = {
+  isRecording: boolean;
+  uri: string | null;
+  record: jest.MockedFunction<AudioRecorder["record"]>;
+  stop: jest.MockedFunction<AudioRecorder["stop"]>;
+  prepareToRecordAsync: jest.MockedFunction<
+    AudioRecorder["prepareToRecordAsync"]
+  >;
+  getStatus: jest.MockedFunction<AudioRecorder["getStatus"]>;
+};
+
+const mockRecorder: RecorderDouble = {
+  isRecording: false,
+  uri: null,
+  record: jest.fn(),
+  stop: jest.fn(),
+  prepareToRecordAsync: jest.fn(),
+  getStatus: jest.fn((): RecorderState => ({
+    canRecord: true,
+    isRecording: false,
+    durationMillis: 0,
+    fileSize: 0,
+    mediaServicesDidReset: false,
+    url: null,
+    metering: -160,
+  })),
+};
+
+type PlayerDouble = {
+  replace: jest.MockedFunction<AudioPlayer["replace"]>;
+  pause: jest.MockedFunction<AudioPlayer["pause"]>;
+  play: jest.MockedFunction<AudioPlayer["play"]>;
+  seekTo: jest.MockedFunction<AudioPlayer["seekTo"]>;
+};
+
+const mockPlayer: PlayerDouble = {
+  replace: jest.fn(),
+  pause: jest.fn(),
+  play: jest.fn(),
+  seekTo: jest.fn(),
+};
+
+jest.mock("expo-audio", () => ({
+  RecordingPresets: { HIGH_QUALITY: {} },
+  requestRecordingPermissionsAsync: jest.fn(),
+  setAudioModeAsync: jest.fn(),
+  useAudioRecorder: () => mockRecorder,
+  useAudioRecorderState: () => ({ durationMillis: 0 }),
+  useAudioPlayer: () => mockPlayer,
+  useAudioPlayerStatus: () => ({
+    playing: false,
+    didJustFinish: false,
+    duration: 0,
+    currentTime: 0,
+  }),
+}));
 
 describe("RootLayout", () => {
   beforeEach(async () => {
