@@ -25,3 +25,10 @@ export type Media = {
   transcription?: string;
   type: MediaType;
 };
+
+export const DEFAULT_MEDIA_TITLE = "Voice memo";
+
+export function mediaTitle(title: string) {
+  const trimmed = title.trim();
+  return trimmed.length > 0 ? trimmed : DEFAULT_MEDIA_TITLE;
+}
