@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { useRecordAudioSheet } from "@/view-models/use-record-audio-sheet";
 import { requestRecordingPermissionsAsync } from "expo-audio";
@@ -9,6 +9,7 @@ import { MediaStatus } from "@/models/media";
 
 jest.mock("@/services/media-store", () => ({
   insertMedia: jest.fn(async () => undefined),
+  loadPendingMedia: jest.fn(async () => []),
 }));
 
 type RecorderDouble = {
@@ -68,7 +69,7 @@ jest.mock("expo-audio", () => ({
   }),
 }));
 
-jest.mock("@/services/voice-memo-store", () => ({
+jest.mock("@/services/audio-store", () => ({
   persistRecording: jest.fn(async () => "file://documents/audio/1.m4a"),
   discardRecordingFile: jest.fn(),
 }));
@@ -145,6 +146,8 @@ describe("useRecordAudioSheet", () => {
       }),
       { wrapper },
     );
+
+    (await waitFor(() => expect(result.current.media.isLoaded))).toBe(true);
 
     await act(async () => await result.current.sheet.toggleRecording());
     mockRecorder.isRecording = true;

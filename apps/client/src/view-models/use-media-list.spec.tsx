@@ -1,18 +1,22 @@
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import { useMediaList } from "@/view-models/use-media-list";
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { PropsWithChildren } from "react";
 
 jest.mock("@/services/media-store", () => ({
   insertMedia: jest.fn(async () => undefined),
+  loadPendingMedia: jest.fn(async () => []),
 }));
 
 describe("useMediaList", () => {
   it("is empty after the provider mounts", async () => {
     const { result } = await renderHook(() => useMediaList(), { wrapper });
 
-    expect(result.current.isLoaded).toBe(true);
+    await waitFor(() => {
+      expect(result.current.isLoaded).toBe(true);
+    });
+
     expect(result.current.isEmpty).toBe(true);
     expect(result.current.media).toEqual([]);
   });
@@ -25,6 +29,10 @@ describe("useMediaList", () => {
       }),
       { wrapper },
     );
+
+    await waitFor(() => {
+      expect(result.current.list.isLoaded).toBe(true);
+    });
 
     await act(
       async () =>
