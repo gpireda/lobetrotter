@@ -1,4 +1,4 @@
-import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos/media.dto';
+import { createMediaResponseSchema } from '@lobetrotter/api-schema';
 import { Media } from '@lobetrotter/media/domain/model';
 
 const valid = {

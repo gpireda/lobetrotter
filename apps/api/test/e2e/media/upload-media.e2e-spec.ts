@@ -2,11 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { audioUploads, sizedM4aBuffer } from '@lobetrotter/test/fixtures/media';
-import { AudioUpload } from '@lobetrotter/media/application/adapters/http/pipes';
 import { AppModule } from '@lobetrotter/app';
-import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos';
 import { Media } from '@lobetrotter/media/domain/model';
 import { FILE_UPLOADER } from '@lobetrotter/media/domain/storage';
+import {
+  createMediaResponseSchema,
+  mediaUpload,
+} from '@lobetrotter/api-schema';
 
 describe('MediaController (e2e)', () => {
   let app: INestApplication;
@@ -97,7 +99,7 @@ describe('MediaController (e2e)', () => {
 
   it(`${baseUrl} POST rejects oversize file`, async () => {
     const response = await postAudio({
-      buffer: () => sizedM4aBuffer(AudioUpload.maxBytes),
+      buffer: () => sizedM4aBuffer(mediaUpload.maxBytes),
       filename: audioUploads.m4a.filename,
       contentType: audioUploads.m4a.contentType,
     });

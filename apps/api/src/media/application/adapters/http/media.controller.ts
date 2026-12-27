@@ -7,17 +7,15 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import {
-  AudioUpload,
-  defaultAudioFilePipe,
-} from '@lobetrotter/media/application/adapters/http/pipes';
+import { defaultAudioFilePipe } from '@lobetrotter/media/application/adapters/http/pipes';
 import { MediaService } from '@lobetrotter/media/domain/services';
 import {
   CreateMediaResponseDto,
   createMediaResponseSchema,
-} from '@lobetrotter/media/application/adapters/http/dtos';
+  mediaUpload,
+} from '@lobetrotter/api-schema';
 
-const FILE_INTERCEPTOR_LIMIT = AudioUpload.maxBytes - 1;
+const FILE_INTERCEPTOR_LIMIT = mediaUpload.maxBytes - 1;
 
 @Controller('/v1/media')
 export class MediaController {

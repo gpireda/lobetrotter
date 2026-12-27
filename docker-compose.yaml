@@ -31,6 +31,11 @@ services:
           path: ./apps/api/package.json
         - action: rebuild
           path: ./apps/api/Dockerfile.dev
+        - action: rebuild
+          path: ./packages/api-schema
+        - action: rebuild
+          path: ./packages/api-schema/package.json
+
   db:
     image: postgres:19
     container_name: postgres_db

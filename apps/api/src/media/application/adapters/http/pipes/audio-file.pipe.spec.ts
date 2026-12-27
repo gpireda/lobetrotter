@@ -1,6 +1,6 @@
 import type {} from 'multer';
+import { mediaUpload } from '@lobetrotter/api-schema';
 import {
-  AudioUpload,
   audioFilePipe,
   defaultAudioFilePipe,
 } from '@lobetrotter/media/application/adapters/http/pipes';
@@ -70,7 +70,7 @@ describe('defaultAudioFilePipe', () => {
 
   it('accepts a file one byte under the size cap', async () => {
     const file = multerFile(
-      sizedM4aBuffer(AudioUpload.maxBytes - 1),
+      sizedM4aBuffer(mediaUpload.maxBytes - 1),
       audioUploads.m4a.filename,
       audioUploads.m4a.contentType,
     );
@@ -79,7 +79,7 @@ describe('defaultAudioFilePipe', () => {
 
   it('rejects a file at the size cap', async () => {
     const file = multerFile(
-      sizedM4aBuffer(AudioUpload.maxBytes),
+      sizedM4aBuffer(mediaUpload.maxBytes),
       audioUploads.m4a.filename,
       audioUploads.m4a.contentType,
     );
