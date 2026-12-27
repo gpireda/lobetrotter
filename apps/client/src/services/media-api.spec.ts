@@ -3,6 +3,13 @@ import { postMedia } from "@/services/media-api";
 import { mediaFixture } from "@/test/media-fixture";
 import { Directory, File, Paths } from "expo-file-system";
 
+const created = {
+  id: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+  status: MediaStatus.PENDING,
+  type: MediaType.AUDIO,
+  createdAt: "2026-12-25T12:00:00.000Z",
+};
+
 describe("postMedia", () => {
   const originalUrl = process.env.EXPO_PUBLIC_API_URL;
 
@@ -49,20 +56,12 @@ describe("postMedia", () => {
 
     jest.mocked(fetch).mockResolvedValue({
       ok: true,
-      json: async () => ({
-        id: "remote-1",
-        status: MediaStatus.PENDING,
-        type: MediaType.AUDIO,
-        createdAt: "2026-12-25T12:00:00.000Z",
-      }),
+      json: async () => created,
     } as Response);
 
-    await expect(postMedia(mediaFixture({ uri: file.uri }))).resolves.toEqual({
-      id: "remote-1",
-      status: MediaStatus.PENDING,
-      type: MediaType.AUDIO,
-      createdAt: "2026-12-25T12:00:00.000Z",
-    });
+    await expect(postMedia(mediaFixture({ uri: file.uri }))).resolves.toEqual(
+      created,
+    );
 
     expect(append).toHaveBeenCalledWith(
       "file",
@@ -85,12 +84,7 @@ describe("postMedia", () => {
 
     jest.mocked(fetch).mockResolvedValue({
       ok: true,
-      json: async () => ({
-        id: "remote-1",
-        status: MediaStatus.PENDING,
-        type: MediaType.AUDIO,
-        createdAt: "2026-12-25T12:00:00.000Z",
-      }),
+      json: async () => created,
     } as Response);
 
     await postMedia(mediaFixture({ uri: file.uri }));
@@ -112,6 +106,19 @@ describe("postMedia", () => {
       "Cannot upload media with type .wav",
     );
   });
+
+  it("throws when the create response is not the shared schema", async () => {
+    const file = seedAudio("1735123456789.m4a");
+
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "remote-1" }),
+    } as Response);
+
+    await expect(postMedia(mediaFixture({ uri: file.uri }))).rejects.toThrow(
+      "Media upload returned an invalid response.",
+    );
+  });
 });
 
 function clearAudioDirectory() {
@@ -123,7 +130,7 @@ function clearAudioDirectory() {
 }
 
 function seedAudio(name: string, mime?: string) {
-  const directory = new Directory(Paths.document, name);
+  const directory = new Directory(Paths.document, "audio");
   directory.create({ intermediates: true, idempotent: true });
 
   if (mime) return directory.createFile(name, mime);

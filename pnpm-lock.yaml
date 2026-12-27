@@ -324,6 +324,9 @@ importers:
       '@expo/ui':
         specifier: ~58.2.0
         version: 58.2.0(6f9a8860fee3df9351e2fb0ace5fa4b8)
+      '@lobetrotter/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
       expo:
         specifier: ~58.1.4
         version: 58.1.4(f10ac4f2d284108526790651eef8cd2b)
