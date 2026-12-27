@@ -324,6 +324,9 @@ importers:
       '@expo/ui':
         specifier: ~58.2.0
         version: 58.2.0(6f9a8860fee3df9351e2fb0ace5fa4b8)
+      '@lobetrotter/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
       expo:
         specifier: ~58.1.4
         version: 58.1.4(f10ac4f2d284108526790651eef8cd2b)
@@ -399,6 +402,9 @@ importers:
       react-native-worklets:
         specifier: 0.13.3
         version: 0.13.3(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@testing-library/react-native':
         specifier: ^14.1.1
