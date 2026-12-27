@@ -2,8 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MediaService } from '@lobetrotter/media/domain/services/media.service';
 import { MediaController } from '@lobetrotter/media/application/adapters/http';
 import { Media } from '@lobetrotter/media/domain/model';
-import { createMediaResponseSchema } from '@lobetrotter/media/application/adapters/http/dtos';
 import { z } from 'zod';
+import { createMediaResponseSchema } from '@lobetrotter/api-schema';
 
 describe('MediaController', () => {
   let mediaController: MediaController;

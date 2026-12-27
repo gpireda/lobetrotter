@@ -1,9 +1,13 @@
 import { ParseFilePipeBuilder } from '@nestjs/common';
+import { mediaUpload } from '@lobetrotter/api-schema';
 
-export const AudioUpload = {
-  maxBytes: 25 * 1024 * 1024,
-  mime: /^audio\/(x-m4a|mp4)|video\/mp4$/,
-} as const;
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const mediaUploadMime = new RegExp(
+  `^(${mediaUpload.mimes.map(escapeRegExp).join('|')})$`,
+);
 
 type AudioFilePipeOptions = {
   maxBytes?: number;
@@ -12,9 +16,9 @@ type AudioFilePipeOptions = {
 export function audioFilePipe(options: AudioFilePipeOptions = {}) {
   return new ParseFilePipeBuilder()
     .addFileTypeValidator({
-      fileType: AudioUpload.mime,
+      fileType: mediaUploadMime,
     })
-    .addMaxSizeValidator({ maxSize: options.maxBytes ?? AudioUpload.maxBytes })
+    .addMaxSizeValidator({ maxSize: options.maxBytes ?? mediaUpload.maxBytes })
     .build();
 }
 
