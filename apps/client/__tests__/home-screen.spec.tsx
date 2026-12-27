@@ -1,11 +1,18 @@
 import HomeScreen from "@/app";
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
-import { act, render, screen, userEvent } from "@testing-library/react-native";
+import {
+  act,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 
 jest.mock("@/services/media-store", () => ({
   insertMedia: jest.fn(async () => undefined),
+  loadPendingMedia: jest.fn(async () => []),
 }));
 
 describe("HomeScreen", () => {
@@ -19,9 +26,12 @@ describe("HomeScreen", () => {
     expect(
       screen.getByRole("header", { name: "Field Notes" }),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText("Record a voice memo to add a note."),
-    ).toBeOnTheScreen();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Record a voice memo to add a note."),
+      ).toBeOnTheScreen();
+    });
   });
 
   it("renders a card after media is added", async () => {
@@ -31,6 +41,12 @@ describe("HomeScreen", () => {
         <HomeScreen />
       </MediaProvider>,
     );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Record a voice memo to add a note."),
+      ).toBeOnTheScreen();
+    });
 
     const seedButton = screen.getByText("Seed");
     await act(async () => await userEvent.press(seedButton));

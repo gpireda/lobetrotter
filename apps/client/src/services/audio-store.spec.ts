@@ -1,10 +1,7 @@
-import {
-  discardRecordingFile,
-  persistRecording,
-} from "@/services/voice-memo-store";
+import { discardRecordingFile, persistRecording } from "@/services/audio-store";
 import { File, Paths } from "expo-file-system";
 
-describe("voice-memo-store", () => {
+describe("audio-store", () => {
   it("does nothing when discard uri is missing", () => {
     expect(() => discardRecordingFile(null)).not.toThrow();
   });

@@ -16,10 +16,7 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from "expo-audio";
-import {
-  discardRecordingFile,
-  persistRecording,
-} from "@/services/voice-memo-store";
+import { discardRecordingFile, persistRecording } from "@/services/audio-store";
 
 const WAVEFORM_BAR_COUNT = 32;
 const METERING_POLL_MS = 80;
@@ -285,7 +282,7 @@ export function useRecordAudioSheet({
       if (storedUri !== reviewUri) discardRecordingFile(reviewUri);
 
       await addMedia({
-        id: `voice-memo-${Date.now()}`,
+        id: `audio-${Date.now()}`,
         status: MediaStatus.PENDING_SYNC,
         title: mediaTitle(title),
         timestamp: new Date(),

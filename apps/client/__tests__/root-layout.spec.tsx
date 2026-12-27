@@ -1,9 +1,15 @@
 import HomeScreen from "@/app";
 import RootLayout from "@/app/_layout";
 import CaptureScreen from "@/app/capture";
+import { waitFor } from "@testing-library/react-native";
 import { AudioPlayer, AudioRecorder, RecorderState } from "expo-audio";
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { ReactNode } from "react";
+
+jest.mock("@/services/media-store", () => ({
+  insertMedia: jest.fn(async () => undefined),
+  loadPendingMedia: jest.fn(async () => []),
+}));
 
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: jest.fn(),
@@ -102,9 +108,12 @@ describe("RootLayout", () => {
     expect(
       screen.getByRole("header", { name: "Field Notes" }),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText("Record a voice memo to add a note."),
-    ).toBeOnTheScreen();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Record a voice memo to add a note."),
+      ).toBeOnTheScreen();
+    });
   });
 
   it("shows Notes and Capture tabs", async () => {
