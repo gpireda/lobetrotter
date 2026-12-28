@@ -1,3 +1,4 @@
+import { Media } from "@/models/media";
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import { useMediaList } from "@/view-models/use-media-list";
@@ -7,6 +8,15 @@ import { PropsWithChildren } from "react";
 jest.mock("@/services/media-store", () => ({
   insertMedia: jest.fn(async () => undefined),
   loadPendingMedia: jest.fn(async () => []),
+  updateMedia: jest.fn(async (media: Media) => media),
+}));
+
+jest.mock("@/services/connectivity", () => ({
+  isNetworkReliable: jest.fn(async () => false),
+}));
+
+jest.mock("@/services/media-api", () => ({
+  postMedia: jest.fn(),
 }));
 
 describe("useMediaList", () => {

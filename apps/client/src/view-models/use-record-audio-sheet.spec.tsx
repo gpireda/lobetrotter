@@ -5,11 +5,20 @@ import { requestRecordingPermissionsAsync } from "expo-audio";
 import type { AudioPlayer, AudioRecorder } from "expo-audio";
 import { PropsWithChildren } from "react";
 import { MediaProvider, useMedia } from "@/state/media";
-import { MediaStatus } from "@/models/media";
+import { Media, MediaStatus } from "@/models/media";
 
 jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async () => undefined),
+  insertMedia: jest.fn(async (media: Media) => media),
   loadPendingMedia: jest.fn(async () => []),
+  updateMedia: jest.fn(async (media: Media) => media),
+}));
+
+jest.mock("@/services/connectivity", () => ({
+  isNetworkReliable: jest.fn(async () => false),
+}));
+
+jest.mock("@/services/media-api", () => ({
+  postMedia: jest.fn(),
 }));
 
 type RecorderDouble = {

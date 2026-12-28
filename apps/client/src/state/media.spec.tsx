@@ -1,5 +1,11 @@
-import { Media } from "@/models/media";
-import { insertMedia, loadPendingMedia } from "@/services/media-store";
+import { Media, MediaStatus, MediaType } from "@/models/media";
+import { isNetworkReliable } from "@/services/connectivity";
+import { postMedia } from "@/services/media-api";
+import {
+  insertMedia,
+  loadPendingMedia,
+  updateMedia,
+} from "@/services/media-store";
 import { MediaContextValue, MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
@@ -8,6 +14,15 @@ import { PropsWithChildren, RefObject } from "react";
 jest.mock("@/services/media-store", () => ({
   insertMedia: jest.fn(async (media: Media) => media),
   loadPendingMedia: jest.fn(async () => []),
+  updateMedia: jest.fn(async (media: Media) => media),
+}));
+
+jest.mock("@/services/connectivity", () => ({
+  isNetworkReliable: jest.fn(async () => false),
+}));
+
+jest.mock("@/services/media-api", () => ({
+  postMedia: jest.fn(),
 }));
 
 describe("MediaProvider", () => {
@@ -18,6 +33,11 @@ describe("MediaProvider", () => {
     jest.mocked(insertMedia).mockImplementation(async (media) => media);
     jest.mocked(loadPendingMedia).mockReset();
     jest.mocked(loadPendingMedia).mockResolvedValue([]);
+    jest.mocked(updateMedia).mockReset();
+    jest.mocked(updateMedia).mockImplementation(async (media) => media);
+    jest.mocked(isNetworkReliable).mockReset();
+    jest.mocked(isNetworkReliable).mockResolvedValue(false);
+    jest.mocked(postMedia).mockReset();
 
     const rendered = await renderHook(() => useMedia(), { wrapper });
     result = rendered.result;
@@ -131,6 +151,47 @@ describe("MediaProvider", () => {
     ).rejects.toThrow("disk full");
 
     expect(result.current.media).toEqual([]);
+  });
+
+  it("uploads when the network is reliable", async () => {
+    jest.mocked(isNetworkReliable).mockResolvedValue(true);
+    jest.mocked(postMedia).mockResolvedValue({
+      id: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+      status: MediaStatus.PENDING,
+      type: "AUDIO",
+      createdAt: "2026-12-25T12:00:00.000Z",
+    });
+
+    await act(async () =>
+      result.current.addMedia(
+        mediaFixture({ uri: "file://documents/audio/1.m4a" }),
+      ),
+    );
+
+    expect(result.current.media[0]).toMatchObject({
+      remoteId: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+      status: MediaStatus.PENDING,
+      meta: "Uploaded",
+    });
+  });
+
+  it("leaves pending-sync when upload fails", async () => {
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+
+    jest.mocked(isNetworkReliable).mockResolvedValue(true);
+    jest.mocked(postMedia).mockRejectedValue(new Error("offline"));
+
+    await act(async () =>
+      result.current.addMedia(
+        mediaFixture({ uri: "file//documents/audio/1.m4a" }),
+      ),
+    );
+
+    expect(result.current.media[0].status).toBe(MediaStatus.PENDING_SYNC);
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
 
