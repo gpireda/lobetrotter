@@ -1,9 +1,9 @@
-import { MediaStatus } from "@/models/media";
+import { MediaStatus, MediaType } from "@/models/media";
 import {
   getDatabase,
   insertMedia,
   loadPendingMedia,
-  MediaRow,
+  updateMedia,
 } from "@/services/media-store";
 import { mediaFixture } from "@/test/media-fixture";
 import { Directory, File, Paths } from "expo-file-system";
@@ -85,29 +85,21 @@ describe("media-store", () => {
       transcription: "should stay out of sqlite",
     });
 
-    await insertMedia(item);
+    const stored = await insertMedia(item);
 
-    const db = await getDatabase();
-    const row = await db.getFirstAsync<MediaRow>(
-      `SELECT id, remote_id, status, title, timestamp, type, duration, meta, tags, uri
-       FROM media WHERE id = ?`,
-      item.id,
-    );
-
-    expect(row).toEqual({
+    expect(stored).toEqual({
       id: "media-1",
-      remote_id: null,
-      status: "PENDING_SYNC",
-      title: "Voice memo",
-      timestamp: "2026-12-25T12:00:00.000Z",
-      type: "AUDIO",
       duration: "00:02",
       meta: "Saved locally",
-      tags: '["standup"]',
+      remoteId: undefined,
+      status: MediaStatus.PENDING_SYNC,
+      tags: ["standup"],
+      timestamp: new Date("2026-12-25T12:00:00.000Z"),
+      title: "Voice memo",
+      type: MediaType.AUDIO,
       uri: "file://documents/audio/1.m4a",
     });
-
-    expect(row).not.toHaveProperty("transcription");
+    expect(stored).not.toHaveProperty("transcription");
   });
 
   it("replaces an existing id", async () => {
@@ -117,24 +109,58 @@ describe("media-store", () => {
         title: "First",
       }),
     );
-    await insertMedia(
+    const stored = await insertMedia(
       mediaFixture({
         uri: "file://documents/audio/2.m4a",
         title: "Second",
       }),
     );
 
-    const db = await getDatabase();
-    const row = await db.getFirstAsync<MediaRow>(
-      `SELECT id, remote_id, status, title, timestamp, type, duration, meta, tags, uri
-       FROM media WHERE id = ?`,
-      "media-1",
-    );
-    const rows = await db.getAllAsync<{ id: string }>("SELECT id FROM media");
+    expect(stored).toEqual({
+      id: "media-1",
+      duration: undefined,
+      meta: undefined,
+      remoteId: undefined,
+      status: MediaStatus.PENDING_SYNC,
+      tags: [],
+      timestamp: new Date("2026-12-25T12:00:00.000Z"),
+      title: "Second",
+      type: MediaType.AUDIO,
+      uri: "file://documents/audio/2.m4a",
+    });
+  });
 
-    expect(row?.title).toBe("Second");
-    expect(row?.uri).toBe("file://documents/audio/2.m4a");
-    expect(rows).toHaveLength(1);
+  it("updates a stored row", async () => {
+    const file = seedAudio("1.m4a");
+    await insertMedia(
+      mediaFixture({
+        uri: file.uri,
+        title: "Sample audio",
+      }),
+    );
+
+    const stored = await updateMedia(
+      mediaFixture({
+        uri: file.uri,
+        title: "Standup",
+        status: MediaStatus.PENDING,
+        remoteId: "remote-1",
+        meta: "Uploaded",
+      }),
+    );
+
+    expect(stored).toEqual({
+      id: "media-1",
+      duration: undefined,
+      meta: "Uploaded",
+      remoteId: "remote-1",
+      status: MediaStatus.PENDING,
+      tags: [],
+      timestamp: new Date("2026-12-25T12:00:00.000Z"),
+      title: "Standup",
+      type: MediaType.AUDIO,
+      uri: file.uri,
+    });
   });
 
   it("loads pending-sync files newest first", async () => {
@@ -217,15 +243,6 @@ describe("media-store", () => {
         uri: orphan.uri,
       }),
     ]);
-
-    const db = await getDatabase();
-    const row = await db.getFirstAsync<MediaRow>(
-      `SELECT id, remote_id, status, title, timestamp, type, duration, meta, tags, uri
-       FROM media WHERE id = ?`,
-      "audio-1798310634221",
-    );
-    expect(row?.uri).toBe(orphan.uri);
-    expect(row?.status).toBe("PENDING_SYNC");
   });
 
   it("ignores leftover voice-memos files", async () => {

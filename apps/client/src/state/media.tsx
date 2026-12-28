@@ -1,5 +1,11 @@
 import { Media } from "@/models/media";
-import { insertMedia, loadPendingMedia } from "@/services/media-store";
+import { isNetworkReliable } from "@/services/connectivity";
+import { postMedia } from "@/services/media-api";
+import {
+  insertMedia,
+  loadPendingMedia,
+  updateMedia,
+} from "@/services/media-store";
 import {
   createContext,
   PropsWithChildren,
@@ -53,6 +59,31 @@ export function MediaProvider({ children }: PropsWithChildren) {
 
         return clone;
       });
+
+      try {
+        const canUpload = await isNetworkReliable();
+
+        if (!canUpload) return;
+
+        const created = await postMedia(media);
+
+        const synced: Media = {
+          ...media,
+          remoteId: created.id,
+          status: created.status,
+          meta: "Uploaded",
+        };
+
+        await updateMedia(synced);
+
+        setMedia((current) =>
+          current.map((existing) =>
+            existing.id === media.id ? synced : existing,
+          ),
+        );
+      } catch (cause) {
+        console.error(new Error("could not upload media", { cause }));
+      }
     };
 
     return {

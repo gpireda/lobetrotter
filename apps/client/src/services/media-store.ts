@@ -51,7 +51,7 @@ export function getDatabase(): Promise<SQLiteDatabase> {
   return databasePromise;
 }
 
-export async function insertMedia(item: Media) {
+export async function insertMedia(item: Media): Promise<Media> {
   if (!item.uri) throw new Error("Cannot store media without a file URI.");
 
   const db = await getDatabase();
@@ -82,6 +82,47 @@ export async function insertMedia(item: Media) {
     JSON.stringify(item.tags),
     item.uri,
   );
+
+  return readMedia(db, item.id, "Media insert returned no record.");
+}
+
+export async function updateMedia(item: Media): Promise<Media> {
+  const db = await getDatabase();
+
+  await db.runAsync(
+    `UPDATE media
+     SET remote_id = ?, status = ?, title = ?, timestamp = ?,
+         type = ?, duration = ?, meta = ?, tags = ?, uri = ?
+     WHERE id = ?`,
+    item.remoteId ?? null,
+    item.status,
+    item.title,
+    item.timestamp.toISOString(),
+    item.type,
+    item.duration ?? null,
+    item.meta ?? null,
+    JSON.stringify(item.tags),
+    item.uri ?? null,
+    item.id,
+  );
+
+  return readMedia(db, item.id, "Media update returned no record.");
+}
+
+async function readMedia(
+  db: SQLiteDatabase,
+  id: string,
+  missing: string,
+): Promise<Media> {
+  const row = await db.getFirstAsync<MediaRow>(
+    `SELECT id, remote_id, status, title, timestamp, type, duration, meta, tags, uri
+     FROM media WHERE id = ?`,
+    [id],
+  );
+
+  if (!row) throw new Error(missing);
+
+  return mediaFromRow(row);
 }
 
 function mediaFromRow(row: MediaRow): Media {
