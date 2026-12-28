@@ -13,6 +13,7 @@ describe('MediaMapper', () => {
       createdAt: snapshot.createdAt,
       url: undefined,
       status: Media.Status.Pending,
+      title: 'Sample media',
       type: Media.Type.Audio,
     });
   });
@@ -32,6 +33,7 @@ describe('MediaMapper', () => {
       transcript: null,
       createdAt: new Date('2026-12-23T23:21:05.341Z'),
       status: Media.Status.Pending,
+      title: 'Standup',
       url: null,
       type: Media.Type.Audio,
     };
@@ -41,6 +43,7 @@ describe('MediaMapper', () => {
       transcript: undefined,
       createdAt: record.createdAt,
       status: Media.Status.Pending,
+      title: 'Standup',
       url: undefined,
       type: Media.Type.Audio,
     });
@@ -52,6 +55,7 @@ describe('MediaMapper', () => {
       transcript: 'hello',
       createdAt: new Date('2026-12-23T23:21:05.341Z'),
       status: Media.Status.Pending,
+      title: 'Standup',
       url: 'provider://bucket/clip.m4a',
       type: Media.Type.Audio,
     };
@@ -59,6 +63,7 @@ describe('MediaMapper', () => {
     expect(MediaMapper.toDomain(record).snapshot()).toMatchObject({
       transcript: 'hello',
       url: 'provider://bucket/clip.m4a',
+      title: 'Standup',
       status: Media.Status.Pending,
     });
   });
@@ -69,6 +74,7 @@ describe('MediaMapper', () => {
       transcript: 'hello',
       createdAt: new Date('2026-12-24T10:00:00.000Z'),
       status: Media.Status.Done,
+      title: 'Retro',
       url: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
       type: Media.Type.Audio,
     };
@@ -78,6 +84,7 @@ describe('MediaMapper', () => {
       transcript: null,
       createdAt: new Date('2026-12-23T23:21:05.341Z'),
       status: Media.Status.Pending,
+      title: 'Retro',
       url: null,
       type: Media.Type.Audio,
     };

@@ -30,11 +30,14 @@ export async function postMedia(media: Media): Promise<CreateMediaResponseDto> {
   if (!file.name) throw new Error("Cannot upload media without a file name.");
 
   const body = new FormData();
+
   body.append(mediaUpload.field, {
     uri: file.uri,
     name: file.name,
     type: audioUploadMime(file),
   } as unknown as Blob);
+
+  body.append("title", media.title);
 
   const response = await fetch(`${baseUrl}/v1/media`, {
     method: "POST",

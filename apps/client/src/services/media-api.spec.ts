@@ -6,6 +6,7 @@ import { Directory, File, Paths } from "expo-file-system";
 const created = {
   id: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
   status: MediaStatus.PENDING,
+  title: "Voice memo",
   type: MediaType.AUDIO,
   createdAt: "2026-12-25T12:00:00.000Z",
 };
@@ -71,6 +72,7 @@ describe("postMedia", () => {
         type: "audio/mp4",
       }),
     );
+    expect(append).toHaveBeenCalledWith("title", "Voice memo");
 
     expect(fetch).toHaveBeenCalledWith(
       "http://localhost:3000/v1/media",

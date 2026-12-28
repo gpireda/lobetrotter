@@ -20,10 +20,14 @@ export class MediaService {
     return this.mediaRepository.findAll();
   }
 
-  async create(fileBuffer: Buffer, contentType: string): Promise<Media> {
+  async create(
+    title: string,
+    fileBuffer: Buffer,
+    contentType: string,
+  ): Promise<Media> {
     this.logger.log(`Creating media contentType=${contentType}`);
 
-    const storedMedia = await this.mediaRepository.create(Media.create());
+    const storedMedia = await this.mediaRepository.create(Media.create(title));
     const id = storedMedia.snapshot().id;
 
     this.logger.log(`Media created id=${id}`);

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b6253042-2c30-41da-85b9-742a37c714a8",
+  "prevIds": [
+    "6e139d23-7762-4910-99b5-33fdd2017792"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "title"
+      ],
+      "writes": [
+        "s|col|public.media.title",
+        "n|col|public.media.title",
+        "e|col|public.media.title"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Sample media'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

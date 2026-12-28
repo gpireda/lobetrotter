@@ -15,6 +15,7 @@ export class Media {
   private url?: string;
   private status: MediaStatus;
   private type: MediaType;
+  private title: string;
 
   private constructor(params: MediaParams) {
     this.id = params.id;
@@ -23,6 +24,7 @@ export class Media {
     this.url = params.url;
     this.status = params.status ?? Media.Status.Pending;
     this.type = params.type ?? Media.Type.Audio;
+    this.title = params.title;
     this.assertInvariants();
   }
 
@@ -31,8 +33,10 @@ export class Media {
     this.url = url;
   }
 
-  static create(): Media {
-    return new Media({ id: crypto.randomUUID() });
+  static defaultTitle = 'Sample media';
+
+  static create(title: string = this.defaultTitle): Media {
+    return new Media({ id: crypto.randomUUID(), title });
   }
 
   static reconstitute(params: ReconstitutedMedia): Media {
@@ -46,11 +50,16 @@ export class Media {
       createdAt: new Date(this.createdAt),
       url: this.url,
       status: this.status,
+      title: this.title,
       type: this.type,
     };
   }
 
   private assertInvariants(): void {
+    if (this.title.length <= 0) {
+      throw new Error('Invalid media title: cannot be empty');
+    }
+
     if (!Object.values(Media.Status).includes(this.status)) {
       throw new Error(`Invalid media status: ${this.status}`);
     }
@@ -75,6 +84,7 @@ type MediaParams = {
   createdAt?: Date;
   url?: string;
   status?: MediaStatus;
+  title: string;
   type?: MediaType;
 };
 
@@ -84,6 +94,7 @@ export type MediaSnapshot = {
   createdAt: Date;
   url?: string;
   status: MediaStatus;
+  title: string;
   type: MediaType;
 };
 

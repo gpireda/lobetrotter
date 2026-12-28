@@ -14,6 +14,7 @@ describe('DrizzleMediaRepository', () => {
     transcript: null,
     createdAt: new Date('2026-12-23T23:21:05.341Z'),
     status: Media.Status.Pending,
+    title: 'Standup',
     url: null,
     type: Media.Type.Audio,
   };
@@ -91,6 +92,7 @@ describe('DrizzleMediaRepository', () => {
       createdAt: record.createdAt,
       url: undefined,
       status: record.status,
+      title: 'Standup',
       type: record.type,
     });
   });
@@ -115,6 +117,7 @@ describe('DrizzleMediaRepository', () => {
       createdAt: record.createdAt,
       url: undefined,
       status: record.status,
+      title: record.title,
       type: record.type,
     });
   });
@@ -142,6 +145,7 @@ describe('DrizzleMediaRepository', () => {
       createdAt: record.createdAt,
       url: '9BC85CE2-E4D7-473D-A83F-B8449EB67520',
       status: record.status,
+      title: 'Standup',
       type: record.type,
     });
 
@@ -160,6 +164,7 @@ describe('DrizzleMediaRepository', () => {
       id: record.id,
       createdAt: record.createdAt,
       status: record.status,
+      title: 'Standup',
       type: record.type,
     });
 

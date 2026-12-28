@@ -45,6 +45,7 @@ describe('MediaController list (e2e)', () => {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         createdAt: new Date('2026-12-23T23:21:05.341Z'),
         status: Media.Status.Pending,
+        title: 'Standup',
         type: Media.Type.Audio,
       }),
     );
@@ -56,6 +57,7 @@ describe('MediaController list (e2e)', () => {
         createdAt: new Date('2026-12-24T10:00:00.000Z'),
         url: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
         status: Media.Status.Done,
+        title: 'Retro',
         type: Media.Type.Audio,
       }),
     );
@@ -68,12 +70,14 @@ describe('MediaController list (e2e)', () => {
         id: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
         status: Media.Status.Done,
         type: Media.Type.Audio,
+        title: 'Retro',
         createdAt: '2026-12-24T10:00:00.000Z',
       },
       {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         status: Media.Status.Pending,
         type: Media.Type.Audio,
+        title: 'Standup',
         createdAt: '2026-12-23T23:21:05.341Z',
       },
     ]);

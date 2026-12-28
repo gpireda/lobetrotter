@@ -26,6 +26,7 @@ describe('Media', () => {
       createdAt,
       url: undefined,
       status: Media.Status.Pending,
+      title: 'Standup',
       type: Media.Type.Audio,
     });
 
@@ -35,6 +36,7 @@ describe('Media', () => {
       createdAt,
       url: undefined,
       status: Media.Status.Pending,
+      title: 'Standup',
       type: Media.Type.Audio,
     });
   });
@@ -66,6 +68,7 @@ describe('Media', () => {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         createdAt: new Date(),
         status: 'NOPE' as MediaStatus,
+        title: 'Standup',
         type: Media.Type.Audio,
       }),
     ).toThrow('Invalid media status: NOPE');
@@ -77,6 +80,7 @@ describe('Media', () => {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         createdAt: new Date(),
         status: Media.Status.Pending,
+        title: 'Standup',
         type: 'UNKNOWN' as MediaType,
       }),
     ).toThrow('Invalid media type: UNKNOWN');
@@ -88,8 +92,19 @@ describe('Media', () => {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         createdAt: new Date('invalid'),
         status: Media.Status.Pending,
+        title: 'Standup',
         type: Media.Type.Audio,
       }),
     ).toThrow('Invalid media createdAt');
+  });
+
+  it('uses the default title when none is given', () => {
+    expect(Media.create().snapshot().title).toBe(Media.defaultTitle);
+  });
+
+  it('rejects an empty title', () => {
+    expect(() => Media.create('')).toThrow(
+      'Invalid media title: cannot be empty',
+    );
   });
 });

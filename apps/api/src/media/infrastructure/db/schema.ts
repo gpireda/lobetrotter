@@ -18,6 +18,7 @@ export const mediaTable = pgTable('media', {
     .defaultNow()
     .notNull(),
   status: mediaStatus().default(Media.Status.Pending).notNull(),
+  title: text().notNull().default(Media.defaultTitle),
   url: text(),
   type: mediaType().default(Media.Type.Audio).notNull(),
 });
