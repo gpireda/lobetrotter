@@ -15,6 +15,11 @@ export class MediaService {
     @Inject(FILE_UPLOADER) private readonly fileUploader: FileUploader,
   ) {}
 
+  async findAll(): Promise<Media[]> {
+    this.logger.log('Finding all media');
+    return this.mediaRepository.findAll();
+  }
+
   async create(fileBuffer: Buffer, contentType: string): Promise<Media> {
     this.logger.log(`Creating media contentType=${contentType}`);
 

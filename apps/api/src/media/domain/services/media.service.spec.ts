@@ -9,8 +9,9 @@ describe('MediaService', () => {
   let mediaService: MediaService;
   let mediaRepository: {
     create: jest.Mock;
-    findById: jest.Mock;
     save: jest.Mock;
+    findById: jest.Mock;
+    findAll: jest.Mock;
   };
   let fileUploader: { upload: jest.Mock };
 
@@ -26,6 +27,7 @@ describe('MediaService', () => {
   beforeEach(async () => {
     mediaRepository = {
       create: jest.fn().mockResolvedValue(persisted),
+      save: jest.fn().mockImplementation(async (media: Media) => media),
       findById: jest.fn().mockResolvedValue(
         Media.reconstitute({
           id: persisted.snapshot().id,
@@ -34,7 +36,7 @@ describe('MediaService', () => {
           type: Media.Type.Audio,
         }),
       ),
-      save: jest.fn().mockImplementation(async (media: Media) => media),
+      findAll: jest.fn().mockResolvedValue([persisted]),
     };
 
     fileUploader = {
@@ -122,5 +124,12 @@ describe('MediaService', () => {
     expect(result).toBe(persisted);
     expect(mediaRepository.findById).not.toHaveBeenCalled();
     expect(mediaRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('returns every media from the repository', async () => {
+    const result = await mediaService.findAll();
+
+    expect(mediaRepository.findAll).toHaveBeenCalledTimes(1);
+    expect(result).toStrictEqual([persisted]);
   });
 });
