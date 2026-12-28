@@ -1,4 +1,7 @@
-import { createMediaResponseSchema } from '@lobetrotter/api-schema';
+import {
+  createMediaResponseSchema,
+  createMediaTitleSchema,
+} from '@lobetrotter/api-schema';
 import { Media } from '@lobetrotter/media/domain/model';
 
 const valid = {
@@ -6,6 +9,7 @@ const valid = {
   status: Media.Status.Pending,
   type: Media.Type.Audio,
   createdAt: '2026-12-23T23:21:05.341Z',
+  title: 'Sample title',
 };
 
 describe('createMediaResponseSchema', () => {
@@ -54,5 +58,22 @@ describe('createMediaResponseSchema', () => {
         transcript: 'hello',
       }).success,
     ).toBe(false);
+  });
+
+  it('rejects a missing title', () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { title: _, ...body } = valid;
+
+    expect(createMediaResponseSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('createMediaTitleSchema', () => {
+  it('trims the title', () => {
+    expect(createMediaTitleSchema.parse('   Standup ')).toBe('Standup');
+  });
+
+  it.each([undefined, '', '   '])('rejects %p', (title) => {
+    expect(createMediaTitleSchema.safeParse(title).success).toBe(false);
   });
 });

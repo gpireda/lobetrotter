@@ -43,13 +43,19 @@ describe('OpenAPI docs (e2e)', () => {
 
     expect(post).toMatchObject({
       requestBody: {
-        content: { 'multipart/form-data': {} },
+        content: {
+          'multipart/form-data': {
+            schema: { required: ['file', 'title'] },
+          },
+        },
       },
       responses: {
         201: {
           content: {
             'application/json': {
-              schema: { required: ['id', 'status', 'type', 'createdAt'] },
+              schema: {
+                required: ['id', 'status', 'type', 'createdAt', 'title'],
+              },
             },
           },
         },

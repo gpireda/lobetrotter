@@ -16,11 +16,17 @@ export const mediaUpload = {
   mimes: ["audio/x-m4a", "audio/mp4", "video/mp4"],
 } as const;
 
+export const createMediaTitleSchema = z
+  .string()
+  .trim()
+  .min(1, "Title is required");
+
 export const createMediaResponseSchema = z.strictObject({
   id: z.uuid(),
   status: z.enum(mediaStatus),
   type: z.enum(mediaType),
   createdAt: z.iso.datetime(),
+  title: createMediaTitleSchema,
 });
 
 export const getMediaResponseSchema = z.strictObject({
@@ -28,6 +34,7 @@ export const getMediaResponseSchema = z.strictObject({
   status: z.enum(mediaStatus),
   type: z.enum(mediaType),
   createdAt: z.iso.datetime(),
+  title: createMediaTitleSchema,
 });
 
 export const getMediaListResponseSchema = z.array(getMediaResponseSchema);

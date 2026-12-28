@@ -19,6 +19,7 @@ describe('MediaService', () => {
     id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
     createdAt: new Date('2026-12-23T23:21:05.341Z'),
     status: Media.Status.Pending,
+    title: 'Standup',
     type: Media.Type.Audio,
   });
   const fileBuffer = Buffer.from('audio');
@@ -33,6 +34,7 @@ describe('MediaService', () => {
           id: persisted.snapshot().id,
           createdAt: persisted.snapshot().createdAt,
           status: Media.Status.Pending,
+          title: 'Standup',
           type: Media.Type.Audio,
         }),
       ),
@@ -55,7 +57,11 @@ describe('MediaService', () => {
   });
 
   it('persists a new media and returns the repository result', async () => {
-    const result = await mediaService.create(fileBuffer, contentType);
+    const result = await mediaService.create(
+      'Standup',
+      fileBuffer,
+      contentType,
+    );
     const created = mediaRepository.create.mock.calls[0][0] as Media;
 
     const snapshot = created.snapshot();
@@ -63,6 +69,7 @@ describe('MediaService', () => {
     expect(mediaRepository.create).toHaveBeenCalledTimes(1);
     expect(snapshot.id).toEqual(expect.any(String));
     expect(snapshot.status).toBe(Media.Status.Pending);
+    expect(snapshot.title).toBe('Standup');
     expect(snapshot.type).toBe(Media.Type.Audio);
     expect(result).toBe(persisted);
   });
@@ -75,7 +82,7 @@ describe('MediaService', () => {
       });
     });
 
-    await mediaService.create(fileBuffer, contentType);
+    await mediaService.create('Standup', fileBuffer, contentType);
 
     const savedMedia = await saved;
 
@@ -90,6 +97,7 @@ describe('MediaService', () => {
       persisted.snapshot().id,
     );
     expect(savedMedia.snapshot().url).toBe(persisted.snapshot().id);
+    expect(savedMedia.snapshot().title).toBe(persisted.snapshot().title);
   });
 
   it('logs and Error upload failure and still returns the stored media', async () => {
@@ -101,7 +109,11 @@ describe('MediaService', () => {
 
     fileUploader.upload.mockRejectedValue(new Error('upload failed'));
 
-    const result = await mediaService.create(fileBuffer, contentType);
+    const result = await mediaService.create(
+      'Standup',
+      fileBuffer,
+      contentType,
+    );
 
     await logged;
 
@@ -117,7 +129,11 @@ describe('MediaService', () => {
 
     fileUploader.upload.mockRejectedValue('upload failed');
 
-    const result = await mediaService.create(fileBuffer, contentType);
+    const result = await mediaService.create(
+      'Standup',
+      fileBuffer,
+      contentType,
+    );
 
     await logged;
 

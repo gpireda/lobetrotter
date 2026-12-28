@@ -1,5 +1,6 @@
 export {
   createMediaResponseSchema,
+  createMediaTitleSchema,
   getMediaResponseSchema,
   getMediaListResponseSchema,
   mediaStatus,

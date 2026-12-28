@@ -13,8 +13,10 @@ describe('MediaController', () => {
     id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
     createdAt: new Date('2026-12-23T23:21:05.341Z'),
     status: Media.Status.Pending,
+    title: 'Standup',
     type: Media.Type.Audio,
   });
+
   const file = {
     buffer: Buffer.from('audio'),
     mimetype: 'audio/x-m4a',
@@ -37,10 +39,11 @@ describe('MediaController', () => {
   });
 
   it('returns the create response dto', async () => {
-    const result = await mediaController.create(file);
+    const result = await mediaController.create(file, 'Standup');
 
     expect(mediaService.create).toHaveBeenCalledTimes(1);
     expect(mediaService.create).toHaveBeenCalledWith(
+      'Standup',
       file.buffer,
       file.mimetype,
     );
@@ -48,6 +51,7 @@ describe('MediaController', () => {
       id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
       createdAt: new Date('2026-12-23T23:21:05.341Z').toISOString(),
       status: Media.Status.Pending,
+      title: 'Standup',
       type: Media.Type.Audio,
     });
     expect(createMediaResponseSchema.parse(result)).toStrictEqual(result);
@@ -63,9 +67,9 @@ describe('MediaController', () => {
       }),
     });
 
-    await expect(mediaController.create(file)).rejects.toBeInstanceOf(
-      z.ZodError,
-    );
+    await expect(
+      mediaController.create(file, 'Standup'),
+    ).rejects.toBeInstanceOf(z.ZodError);
   });
 
   it('returns the media list response dto', async () => {
@@ -77,6 +81,7 @@ describe('MediaController', () => {
         id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
         createdAt: '2026-12-23T23:21:05.341Z',
         status: Media.Status.Pending,
+        title: 'Standup',
         type: Media.Type.Audio,
       },
     ]);
@@ -91,7 +96,7 @@ describe('MediaController', () => {
   it('bubbles a service failure', async () => {
     mediaService.create.mockRejectedValue(new Error('persist failed'));
 
-    await expect(mediaController.create(file)).rejects.toThrow(
+    await expect(mediaController.create(file, 'Standup')).rejects.toThrow(
       'persist failed',
     );
   });

@@ -1,5 +1,6 @@
 import type {} from 'multer';
 import {
+  Body,
   Controller,
   Get,
   Logger,
@@ -13,6 +14,7 @@ import { MediaService } from '@lobetrotter/media/domain/services';
 import {
   CreateMediaResponseDto,
   createMediaResponseSchema,
+  createMediaTitleSchema,
   GetMediaListResponseDto,
   getMediaListResponseSchema,
   mediaUpload,
@@ -56,9 +58,10 @@ export class MediaController {
   @ApiBody({
     schema: {
       type: 'object',
-      required: [mediaUpload.field],
+      required: [mediaUpload.field, 'title'],
       properties: {
         [mediaUpload.field]: { type: 'string', format: 'binary' },
+        title: { type: 'string', minLength: 1 },
       },
     },
   })
@@ -75,12 +78,17 @@ export class MediaController {
   )
   async create(
     @UploadedFile(defaultAudioFilePipe) file: Express.Multer.File,
+    @Body('title', { schema: createMediaTitleSchema }) title: string,
   ): Promise<CreateMediaResponseDto> {
     this.logger.log(
       `POST /v1/media filename=${file.originalname} size=${file.size} mimetype=${file.mimetype}`,
     );
 
-    const media = await this.mediaService.create(file.buffer, file.mimetype);
+    const media = await this.mediaService.create(
+      title,
+      file.buffer,
+      file.mimetype,
+    );
     const { id, status } = media.snapshot();
 
     this.logger.log(`POST /v1/media created id=${id} status=${status}`);
