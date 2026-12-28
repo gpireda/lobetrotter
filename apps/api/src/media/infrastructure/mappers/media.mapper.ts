@@ -9,6 +9,16 @@ export class MediaMapper {
     return media.snapshot();
   }
 
+  static toDomainList(records: MediaRecord[]): Media[] {
+    const entities = [];
+
+    for (const record of records) {
+      entities.push(MediaMapper.toDomain(record));
+    }
+
+    return entities;
+  }
+
   static toDomain(record: MediaRecord): Media {
     return Media.reconstitute({
       ...record,

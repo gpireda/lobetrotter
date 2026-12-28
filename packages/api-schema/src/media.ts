@@ -23,5 +23,18 @@ export const createMediaResponseSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 
+export const getMediaResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(mediaStatus),
+  type: z.enum(mediaType),
+  createdAt: z.iso.datetime(),
+});
+
+export const getMediaListResponseSchema = z.array(getMediaResponseSchema);
+
 export type CreateMediaResponseDto = z.infer<typeof createMediaResponseSchema>;
+export type GetMediaResponseDto = z.infer<typeof getMediaResponseSchema>;
+export type GetMediaListResponseDto = z.infer<
+  typeof getMediaListResponseSchema
+>;
 export type MediaUploadMime = (typeof mediaUpload.mimes)[number];

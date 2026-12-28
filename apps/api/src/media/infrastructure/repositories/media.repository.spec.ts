@@ -44,6 +44,18 @@ describe('DrizzleMediaRepository', () => {
     } as const;
   }
 
+  function createFindAllRepository(found: MediaRecord[]) {
+    const findMany = jest.fn().mockResolvedValue(found);
+    const dbClient = {
+      query: { mediaTable: { findMany } },
+    } as unknown as NodePgDatabase<typeof relations>;
+
+    return {
+      repository: new DrizzleMediaRepository(dbClient),
+      findMany,
+    } as const;
+  }
+
   function createSaveRepository(returningRows: unknown[]) {
     const returning = jest.fn().mockResolvedValue(returningRows);
     const where = jest.fn().mockReturnValue({ returning });
@@ -154,5 +166,23 @@ describe('DrizzleMediaRepository', () => {
     await expect(repository.save(media)).rejects.toThrow(
       `Media update returned no record: ${record.id}`,
     );
+  });
+
+  it('returns all media, newest first', async () => {
+    const { repository, findMany } = createFindAllRepository([record]);
+
+    const result = await repository.findAll();
+
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect(findMany).toHaveBeenCalledWith({ orderBy: { createdAt: 'desc' } });
+    expect(result.map((media) => media.snapshot())).toStrictEqual([
+      MediaMapper.toDomain(record).snapshot(),
+    ]);
+  });
+
+  it('returns an empty list when there are no records', async () => {
+    const { repository } = createFindAllRepository([]);
+
+    await expect(repository.findAll()).resolves.toStrictEqual([]);
   });
 });
