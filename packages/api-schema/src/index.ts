@@ -1,8 +1,15 @@
 export {
   createMediaResponseSchema,
+  getMediaResponseSchema,
+  getMediaListResponseSchema,
   mediaStatus,
   mediaType,
   mediaUpload,
 } from "./media";
 
-export type { CreateMediaResponseDto, MediaUploadMime } from "./media";
+export type {
+  CreateMediaResponseDto,
+  GetMediaListResponseDto,
+  GetMediaResponseDto,
+  MediaUploadMime,
+} from "./media";
