@@ -6,7 +6,7 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { PropsWithChildren, RefObject } from "react";
 
 jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async () => undefined),
+  insertMedia: jest.fn(async (media: Media) => media),
   loadPendingMedia: jest.fn(async () => []),
 }));
 
@@ -15,7 +15,7 @@ describe("MediaProvider", () => {
 
   beforeEach(async () => {
     jest.mocked(insertMedia).mockReset();
-    jest.mocked(insertMedia).mockResolvedValue(undefined);
+    jest.mocked(insertMedia).mockImplementation(async (media) => media);
     jest.mocked(loadPendingMedia).mockReset();
     jest.mocked(loadPendingMedia).mockResolvedValue([]);
 
