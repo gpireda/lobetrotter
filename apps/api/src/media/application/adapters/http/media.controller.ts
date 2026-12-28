@@ -18,6 +18,15 @@ import {
   mediaUpload,
 } from '@lobetrotter/api-schema';
 import { MediaDtoAssembler } from '@lobetrotter/media/application/adapters/http/assemblers';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiPayloadTooLargeResponse,
+} from '@nestjs/swagger';
 
 const FILE_INTERCEPTOR_LIMIT = mediaUpload.maxBytes - 1;
 
@@ -28,6 +37,11 @@ export class MediaController {
   constructor(private readonly mediaService: MediaService) {}
 
   @Get('/')
+  @ApiOperation({ summary: 'List all media, newest first' })
+  @ApiOkResponse({
+    description: 'Stored media',
+    standardSchema: getMediaListResponseSchema,
+  })
   async findAll(): Promise<GetMediaListResponseDto> {
     const mediaList = await this.mediaService.findAll();
 
@@ -37,8 +51,25 @@ export class MediaController {
   }
 
   @Post('/')
+  @ApiOperation({ summary: 'Upload a media file' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: [mediaUpload.field],
+      properties: {
+        [mediaUpload.field]: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiCreatedResponse({
+    description: 'Media created',
+    standardSchema: createMediaResponseSchema,
+  })
+  @ApiBadRequestResponse({ description: 'Missing file or unsupported type' })
+  @ApiPayloadTooLargeResponse({ description: 'File is too large' })
   @UseInterceptors(
-    FileInterceptor('file', {
+    FileInterceptor(mediaUpload.field, {
       limits: { fileSize: FILE_INTERCEPTOR_LIMIT },
     }),
   )

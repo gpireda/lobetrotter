@@ -16,5 +16,7 @@ minimumReleaseAgeExclude:
   - "@nestjs/schematics@12.1.0"
   - "@nestjs/testing@12.7.6"
 permissions:
+  "@scarf/scarf":
+    build: false
   drizzle-kit:
     skills: false

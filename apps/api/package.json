@@ -31,6 +31,8 @@
     "@nestjs/core": "^12.7.6",
     "@nestjs/drizzle": "^0.0.2",
     "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "@scalar/nestjs-api-reference": "^1.2.51",
     "@supabase/supabase-js": "^2.121.0",
     "drizzle-orm": "1.0.0-rc.6",
     "file-type": "22.3.0",
@@ -92,6 +94,7 @@
       "!app.module.ts",
       "!main.ts",
       "!config/env.schema.ts",
+      "!config/swagger.ts",
       "!media/infrastructure/db/drizzle.config.ts",
       "!media/infrastructure/repositories/index.ts"
     ],
