@@ -16,17 +16,26 @@ export class DrizzleMediaRepository implements MediaRepository {
     @InjectDrizzle()
     private readonly dbClient: NodePgDatabase<typeof relations>,
   ) {}
+
+  async findAll(): Promise<Media[]> {
+    const records = await this.dbClient.query.mediaTable.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return MediaMapper.toDomainList(records);
+  }
+
   async create(media: Media): Promise<Media> {
     const record = MediaMapper.toPersistence(media);
 
-    const [entity] = await this.dbClient
+    const [storedRecord] = await this.dbClient
       .insert(mediaTable)
       .values(record)
       .returning();
 
-    if (!entity) throw new Error('Media insert returned no record');
+    if (!storedRecord) throw new Error('Media insert returned no record');
 
-    return MediaMapper.toDomain(entity);
+    return MediaMapper.toDomain(storedRecord);
   }
 
   async findById(id: string): Promise<Media> {

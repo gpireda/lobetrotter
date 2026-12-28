@@ -62,4 +62,35 @@ describe('MediaMapper', () => {
       status: Media.Status.Pending,
     });
   });
+
+  it('maps database records to domain media in the same order', () => {
+    const first: MediaRecord = {
+      id: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
+      transcript: 'hello',
+      createdAt: new Date('2026-12-24T10:00:00.000Z'),
+      status: Media.Status.Done,
+      url: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
+      type: Media.Type.Audio,
+    };
+
+    const second: MediaRecord = {
+      id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
+      transcript: null,
+      createdAt: new Date('2026-12-23T23:21:05.341Z'),
+      status: Media.Status.Pending,
+      url: null,
+      type: Media.Type.Audio,
+    };
+
+    const result = MediaMapper.toDomainList([first, second]);
+
+    expect(result.map((media) => media.snapshot())).toStrictEqual([
+      MediaMapper.toDomain(first).snapshot(),
+      MediaMapper.toDomain(second).snapshot(),
+    ]);
+  });
+
+  it('maps no database records to an empty list', () => {
+    expect(MediaMapper.toDomainList([])).toStrictEqual([]);
+  });
 });
