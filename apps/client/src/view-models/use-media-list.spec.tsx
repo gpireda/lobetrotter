@@ -1,3 +1,6 @@
+import { MediaStatus } from "@/models/media";
+import { useIsNetworkReliable } from "@/services/connectivity";
+import { fetchMediaList } from "@/services/media-api";
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import { useMediaList } from "@/view-models/use-media-list";
@@ -8,6 +11,11 @@ jest.mock("@/services/media-store");
 jest.mock("@/services/connectivity");
 jest.mock("@/services/media-api");
 
+beforeEach(() => {
+  jest.mocked(useIsNetworkReliable).mockReset().mockReturnValue(false);
+  jest.mocked(fetchMediaList).mockReset().mockResolvedValue([]);
+});
+
 describe("useMediaList", () => {
   it("is empty after the provider mounts", async () => {
     const { result } = await renderHook(() => useMediaList(), { wrapper });
@@ -17,6 +25,8 @@ describe("useMediaList", () => {
     });
 
     expect(result.current.isEmpty).toBe(true);
+    expect(result.current.isRefreshing).toBe(false);
+    expect(typeof result.current.refresh).toBe("function");
     expect(result.current.media).toEqual([]);
   });
 
@@ -42,6 +52,32 @@ describe("useMediaList", () => {
 
     expect(result.current.list.isEmpty).toBe(false);
     expect(result.current.list.media).toHaveLength(1);
+  });
+
+  it("refreshes the feed through the forwarded refresh callback", async () => {
+    jest.mocked(useIsNetworkReliable).mockReturnValue(true);
+
+    const { result } = await renderHook(() => useMediaList(), { wrapper });
+    await waitFor(() => expect(fetchMediaList).toHaveBeenCalledTimes(1));
+
+    jest.mocked(fetchMediaList).mockResolvedValueOnce([
+      {
+        id: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+        status: MediaStatus.PENDING,
+        type: "AUDIO",
+        title: "Pulled note",
+        createdAt: "2026-12-30T16:00:00.000Z",
+        stored: true,
+      },
+    ]);
+
+    await act(async () => result.current.refresh());
+
+    expect(result.current.isRefreshing).toBe(false);
+    expect(result.current.isEmpty).toBe(false);
+    expect(result.current.media.map((item) => item.title)).toEqual([
+      "Pulled note",
+    ]);
   });
 });
 

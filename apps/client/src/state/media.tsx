@@ -16,7 +16,9 @@ import {
 export type MediaContextValue = {
   media: Media[];
   isLoaded: boolean;
+  isRefreshing: boolean;
   addMedia: (item: Media) => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 const MediaContext = createContext<MediaContextValue | null>(null);
@@ -24,6 +26,7 @@ const MediaContext = createContext<MediaContextValue | null>(null);
 export function MediaProvider({ children }: PropsWithChildren) {
   const [media, setMedia] = useState<Media[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const deviceHasNetwork = useIsNetworkReliable();
   const syncRef = useRef<ReturnType<typeof createMediaSync> | null>(null);
 
@@ -32,6 +35,7 @@ export function MediaProvider({ children }: PropsWithChildren) {
   const sync = syncRef.current;
   const networkRef = useRef(deviceHasNetwork);
   const mountedRef = useRef(true);
+  const refreshInFlightRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     networkRef.current = deviceHasNetwork;
@@ -120,9 +124,37 @@ export function MediaProvider({ children }: PropsWithChildren) {
     [deviceHasNetwork, shouldKeepChecking, sync],
   );
 
+  const refresh = useCallback((): Promise<void> => {
+    if (!mountedRef.current || !networkRef.current) return Promise.resolve();
+
+    if (refreshInFlightRef.current) return refreshInFlightRef.current;
+
+    setIsRefreshing(true);
+
+    const performRefresh = async function () {
+      sync.confirmStoredUploads(shouldKeepChecking);
+
+      const ok = await sync.syncPending(shouldKeepChecking);
+
+      if (!ok || !shouldKeepChecking()) return;
+
+      const next = await sync.fetchFeed();
+
+      if (next && shouldKeepChecking()) setMedia(next);
+    };
+
+    refreshInFlightRef.current = performRefresh().finally(() => {
+      refreshInFlightRef.current = null;
+
+      if (mountedRef.current) setIsRefreshing(false);
+    });
+
+    return refreshInFlightRef.current;
+  }, [shouldKeepChecking, sync]);
+
   const value = useMemo(
-    () => ({ media, isLoaded, addMedia }),
-    [media, isLoaded, addMedia],
+    () => ({ media, isLoaded, isRefreshing, addMedia, refresh }),
+    [media, isLoaded, isRefreshing, addMedia, refresh],
   );
 
   return (
