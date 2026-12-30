@@ -27,6 +27,7 @@ export const createMediaResponseSchema = z.strictObject({
   type: z.enum(mediaType),
   createdAt: z.iso.datetime(),
   title: createMediaTitleSchema,
+  stored: z.boolean(),
 });
 
 export const getMediaResponseSchema = z.strictObject({
@@ -35,6 +36,7 @@ export const getMediaResponseSchema = z.strictObject({
   type: z.enum(mediaType),
   createdAt: z.iso.datetime(),
   title: createMediaTitleSchema,
+  stored: z.boolean(),
 });
 
 export const getMediaListResponseSchema = z.array(getMediaResponseSchema);

@@ -1,15 +1,18 @@
 import {
   createMediaResponseSchema,
   createMediaTitleSchema,
+  GetMediaResponseDto,
+  getMediaResponseSchema,
 } from '@lobetrotter/api-schema';
 import { Media } from '@lobetrotter/media/domain/model';
 
-const valid = {
+const valid: GetMediaResponseDto = {
   id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
   status: Media.Status.Pending,
   type: Media.Type.Audio,
   createdAt: '2026-12-23T23:21:05.341Z',
   title: 'Sample title',
+  stored: false,
 };
 
 describe('createMediaResponseSchema', () => {
@@ -65,6 +68,26 @@ describe('createMediaResponseSchema', () => {
     const { title: _, ...body } = valid;
 
     expect(createMediaResponseSchema.safeParse(body).success).toBe(false);
+  });
+
+  it('rejects a non-boolean stored flag', () => {
+    expect(
+      createMediaResponseSchema.safeParse({ ...valid, stored: 'yes' }).success,
+    ).toBe(false);
+  });
+});
+
+describe('getMediaResponseSchema', () => {
+  it('accepts stored true and rejects an exposed url key', () => {
+    const storedDto: GetMediaResponseDto = { ...valid, stored: true };
+
+    expect(getMediaResponseSchema.parse(storedDto)).toStrictEqual(storedDto);
+    expect(
+      getMediaResponseSchema.safeParse({
+        ...storedDto,
+        url: 'internal-bucket-path',
+      }).success,
+    ).toBe(false);
   });
 });
 

@@ -1,5 +1,4 @@
 import HomeScreen from "@/app";
-import { Media } from "@/models/media";
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import {
@@ -11,19 +10,9 @@ import {
 } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 
-jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async () => undefined),
-  loadPendingMedia: jest.fn(async () => []),
-  updateMedia: jest.fn(async (media: Media) => media),
-}));
-
-jest.mock("@/services/connectivity", () => ({
-  isNetworkReliable: jest.fn(async () => false),
-}));
-
-jest.mock("@/services/media-api", () => ({
-  postMedia: jest.fn(),
-}));
+jest.mock("@/services/media-store");
+jest.mock("@/services/connectivity");
+jest.mock("@/services/media-api");
 
 describe("HomeScreen", () => {
   it("shows empty copy when the list is loaded and empty", async () => {

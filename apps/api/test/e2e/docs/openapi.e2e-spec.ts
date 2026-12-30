@@ -54,7 +54,14 @@ describe('OpenAPI docs (e2e)', () => {
           content: {
             'application/json': {
               schema: {
-                required: ['id', 'status', 'type', 'createdAt', 'title'],
+                required: [
+                  'id',
+                  'status',
+                  'type',
+                  'createdAt',
+                  'title',
+                  'stored',
+                ],
               },
             },
           },

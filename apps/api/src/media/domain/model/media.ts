@@ -33,6 +33,10 @@ export class Media {
     this.url = url;
   }
 
+  markError() {
+    this.status = Media.Status.Error;
+  }
+
   static defaultTitle = 'Sample media';
 
   static create(title: string = this.defaultTitle): Media {

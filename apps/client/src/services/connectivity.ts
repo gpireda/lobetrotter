@@ -1,7 +1,7 @@
 import * as Network from "expo-network";
 
-export async function isNetworkReliable() {
-  const state = await Network.getNetworkStateAsync();
+export function useIsNetworkReliable() {
+  const state = Network.useNetworkState();
 
-  return Boolean(state.isConnected && state.isInternetReachable !== false);
+  return Boolean(state.isConnected && state.isInternetReachable);
 }

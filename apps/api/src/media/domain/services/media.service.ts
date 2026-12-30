@@ -20,6 +20,11 @@ export class MediaService {
     return this.mediaRepository.findAll();
   }
 
+  async findById(id: string): Promise<Media> {
+    this.logger.log(`Finding media id=${id}`);
+    return this.mediaRepository.findById(id);
+  }
+
   async create(
     title: string,
     fileBuffer: Buffer,
@@ -57,6 +62,22 @@ export class MediaService {
         `Upload failed id=${path}`,
         error instanceof Error ? error.stack : String(error),
       );
+
+      try {
+        const media = await this.mediaRepository.findById(path);
+        media.markError();
+        await this.mediaRepository.save(media);
+      } catch (persistError) {
+        const stack =
+          persistError instanceof Error
+            ? persistError.stack
+            : String(persistError);
+
+        this.logger.error(
+          `Could not persist - upload failure id=${path}`,
+          stack,
+        );
+      }
     }
   }
 }

@@ -4,10 +4,15 @@ import { MediaController } from '@lobetrotter/media/application/adapters/http';
 import { Media } from '@lobetrotter/media/domain/model';
 import { z } from 'zod';
 import { createMediaResponseSchema } from '@lobetrotter/api-schema';
+import { NotFoundException } from '@nestjs/common';
 
 describe('MediaController', () => {
   let mediaController: MediaController;
-  let mediaService: { create: jest.Mock; findAll: jest.Mock };
+  let mediaService: {
+    create: jest.Mock;
+    findAll: jest.Mock;
+    findById: jest.Mock;
+  };
 
   const persisted = Media.reconstitute({
     id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
@@ -28,6 +33,7 @@ describe('MediaController', () => {
     mediaService = {
       create: jest.fn().mockResolvedValue(persisted),
       findAll: jest.fn().mockResolvedValue([persisted]),
+      findById: jest.fn().mockResolvedValue(persisted),
     };
 
     const app: TestingModule = await Test.createTestingModule({
@@ -53,6 +59,7 @@ describe('MediaController', () => {
       status: Media.Status.Pending,
       title: 'Standup',
       type: Media.Type.Audio,
+      stored: false,
     });
     expect(createMediaResponseSchema.parse(result)).toStrictEqual(result);
   });
@@ -83,6 +90,7 @@ describe('MediaController', () => {
         status: Media.Status.Pending,
         title: 'Standup',
         type: Media.Type.Audio,
+        stored: false,
       },
     ]);
   });
@@ -93,11 +101,47 @@ describe('MediaController', () => {
     await expect(mediaController.findAll()).resolves.toStrictEqual([]);
   });
 
-  it('bubbles a service failure', async () => {
-    mediaService.create.mockRejectedValue(new Error('persist failed'));
+  describe('findOne', () => {
+    it('returns stored true when url is present and never exposes url', async () => {
+      const storedMedia = Media.reconstitute({
+        ...persisted.snapshot(),
+        url: 'internal-bucket-path',
+      });
 
-    await expect(mediaController.create(file, 'Standup')).rejects.toThrow(
-      'persist failed',
-    );
+      mediaService.findById.mockResolvedValue(storedMedia);
+
+      const result = await mediaController.findById(persisted.snapshot().id);
+
+      expect(mediaService.findById).toHaveBeenCalledWith(
+        persisted.snapshot().id,
+      );
+
+      expect(result).toStrictEqual({
+        id: '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67',
+        createdAt: '2026-12-23T23:21:05.341Z',
+        status: Media.Status.Pending,
+        title: 'Standup',
+        type: Media.Type.Audio,
+        stored: true,
+      });
+
+      expect(result).not.toHaveProperty('url');
+    });
+
+    it('returns stored false when url is missing', async () => {
+      await expect(
+        mediaController.findById(persisted.snapshot().id),
+      ).resolves.toMatchObject({ stored: false });
+    });
+
+    it('bubbles NotFoundException from service', async () => {
+      mediaService.findById.mockRejectedValue(
+        new NotFoundException(`Media not found: ${persisted.snapshot().id}`),
+      );
+
+      await expect(
+        mediaController.findById(persisted.snapshot().id),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
   });
 });

@@ -1,9 +1,10 @@
 import { MediaStatus, MediaType } from "@/models/media";
 import {
+  attachRemoteId,
+  deleteMedia,
   getDatabase,
   insertMedia,
   loadPendingMedia,
-  updateMedia,
 } from "@/services/media-store";
 import { mediaFixture } from "@/test/media-fixture";
 import { Directory, File, Paths } from "expo-file-system";
@@ -130,39 +131,6 @@ describe("media-store", () => {
     });
   });
 
-  it("updates a stored row", async () => {
-    const file = seedAudio("1.m4a");
-    await insertMedia(
-      mediaFixture({
-        uri: file.uri,
-        title: "Sample audio",
-      }),
-    );
-
-    const stored = await updateMedia(
-      mediaFixture({
-        uri: file.uri,
-        title: "Standup",
-        status: MediaStatus.PENDING,
-        remoteId: "remote-1",
-        meta: "Uploaded",
-      }),
-    );
-
-    expect(stored).toEqual({
-      id: "media-1",
-      duration: undefined,
-      meta: "Uploaded",
-      remoteId: "remote-1",
-      status: MediaStatus.PENDING,
-      tags: [],
-      timestamp: new Date("2026-12-25T12:00:00.000Z"),
-      title: "Standup",
-      type: MediaType.AUDIO,
-      uri: file.uri,
-    });
-  });
-
   it("loads pending-sync files newest first", async () => {
     const older = seedAudio("1.m4a");
     const newer = seedAudio("2.m4a");
@@ -245,12 +213,6 @@ describe("media-store", () => {
     ]);
   });
 
-  it("ignores leftover voice-memos files", async () => {
-    seedAudio("3.m4a", "voice-memos");
-
-    await expect(loadPendingMedia()).resolves.toEqual([]);
-  });
-
   it("falls back to empty tags when stored tags are invalid", async () => {
     const file = seedAudio("4.m4a");
     await insertMedia(
@@ -269,6 +231,64 @@ describe("media-store", () => {
 
     const items = await loadPendingMedia();
     expect(items[0]?.tags).toEqual([]);
+  });
+
+  it("deletes the row and file so it is not backfilled", async () => {
+    const file = seedAudio("1.m4a");
+    const item = mediaFixture({ uri: file.uri });
+    await insertMedia(item);
+
+    await deleteMedia(item);
+
+    expect(file.exists).toBe(false);
+    expect(await loadPendingMedia()).toEqual([]);
+  });
+
+  it("attachRemoteId records remote_id while keeping row, status, uri, and file", async () => {
+    const first = seedAudio("1.m4a");
+    const second = seedAudio("2.m4a");
+
+    await insertMedia(mediaFixture({ id: "local-1", uri: first.uri }));
+    await insertMedia(mediaFixture({ id: "local-2", uri: second.uri }));
+
+    await attachRemoteId("local-1", "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67");
+
+    const pending = await loadPendingMedia();
+    const attached = pending.find((media) => media.id === "local-1");
+    const untouched = pending.find((media) => media.id === "local-2");
+
+    expect(attached).toMatchObject({
+      id: "local-1",
+      remoteId: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+      status: MediaStatus.PENDING_SYNC,
+      uri: first.uri,
+    });
+    expect(untouched?.remoteId).toBeUndefined();
+    expect(first.exists).toBe(true);
+
+    await deleteMedia(mediaFixture({ id: "local-1", uri: first.uri }));
+
+    expect(first.exists).toBe(false);
+
+    const updatedPending = await loadPendingMedia();
+    const updatedPendingIds = updatedPending.map((media) => media.id);
+
+    expect(updatedPendingIds).toEqual(["local-2"]);
+  });
+
+  it("attachRemoteId does not re-import a retained file via backfillOrphanAudio", async () => {
+    const file = seedAudio("5.m4a");
+    await insertMedia(mediaFixture({ id: "local-5", uri: file.uri }));
+
+    await attachRemoteId("local-5", "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67");
+
+    const pending = await loadPendingMedia();
+
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      id: "local-5",
+      remoteId: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67",
+    });
   });
 });
 

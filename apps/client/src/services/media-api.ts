@@ -3,6 +3,10 @@ import { Media } from "@/models/media";
 import {
   CreateMediaResponseDto,
   createMediaResponseSchema,
+  GetMediaListResponseDto,
+  getMediaListResponseSchema,
+  GetMediaResponseDto,
+  getMediaResponseSchema,
   mediaUpload,
   type MediaUploadMime,
 } from "@lobetrotter/api-schema";
@@ -20,6 +24,40 @@ function apiBaseUrl() {
 
   return env.EXPO_PUBLIC_API_URL.replace(/\/$/, "");
 }
+
+export async function fetchMediaList(): Promise<GetMediaListResponseDto> {
+  const baseUrl = apiBaseUrl();
+  const response = await fetch(`${baseUrl}/v1/media`);
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch media list with status ${response.status}`,
+    );
+  }
+
+  try {
+    return getMediaListResponseSchema.parse(await response.json());
+  } catch (error) {
+    throw new Error("Media list returned an invalid response", {
+      cause: error,
+    });
+  }
+}
+
+export async function fetchMediaById(id: string): Promise<GetMediaResponseDto> {
+  const baseUrl = apiBaseUrl();
+  const response = await fetch(`${baseUrl}/v1/media/${encodeURIComponent(id)}`);
+
+  if (!response.ok)
+    throw new Error(`Failed to fetch media with status ${response.status}`);
+
+  try {
+    return getMediaResponseSchema.parse(await response.json());
+  } catch (error) {
+    throw new Error("Media returned an invalid response", { cause: error });
+  }
+}
+
 export async function postMedia(media: Media): Promise<CreateMediaResponseDto> {
   if (!media.uri) throw new Error("Cannot upload media without a file URI.");
 
@@ -35,6 +73,7 @@ export async function postMedia(media: Media): Promise<CreateMediaResponseDto> {
     uri: file.uri,
     name: file.name,
     type: audioUploadMime(file),
+    bytes: () => file.bytes(),
   } as unknown as Blob);
 
   body.append("title", media.title);

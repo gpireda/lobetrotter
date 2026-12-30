@@ -24,6 +24,7 @@ describe('MediaDtoAssembler', () => {
     expect(MediaDtoAssembler.toDto(newer)).toStrictEqual({
       id: '9bc85ce2-e4d7-473d-a83f-b8449eb67520',
       status: Media.Status.Done,
+      stored: true,
       title: 'Newer audio',
       type: Media.Type.Audio,
       createdAt: '2026-12-24T10:00:00.000Z',

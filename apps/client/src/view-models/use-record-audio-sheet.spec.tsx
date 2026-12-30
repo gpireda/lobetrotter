@@ -1,25 +1,15 @@
-import { act, renderHook, waitFor } from "@testing-library/react-native";
+import { act, renderHook } from "@testing-library/react-native";
 
 import { useRecordAudioSheet } from "@/view-models/use-record-audio-sheet";
 import { requestRecordingPermissionsAsync } from "expo-audio";
 import type { AudioPlayer, AudioRecorder } from "expo-audio";
 import { PropsWithChildren } from "react";
 import { MediaProvider, useMedia } from "@/state/media";
-import { Media, MediaStatus } from "@/models/media";
+import { MediaStatus } from "@/models/media";
 
-jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async (media: Media) => media),
-  loadPendingMedia: jest.fn(async () => []),
-  updateMedia: jest.fn(async (media: Media) => media),
-}));
-
-jest.mock("@/services/connectivity", () => ({
-  isNetworkReliable: jest.fn(async () => false),
-}));
-
-jest.mock("@/services/media-api", () => ({
-  postMedia: jest.fn(),
-}));
+jest.mock("@/services/media-store");
+jest.mock("@/services/connectivity");
+jest.mock("@/services/media-api");
 
 type RecorderDouble = {
   isRecording: boolean;
@@ -147,6 +137,24 @@ describe("useRecordAudioSheet", () => {
     expect(result.current.isRecording).toBe(false);
   });
 
+  it("sets an error when microphone permission is denied", async () => {
+    jest.mocked(requestRecordingPermissionsAsync).mockResolvedValue({
+      granted: false,
+    } as Awaited<ReturnType<typeof requestRecordingPermissionsAsync>>);
+
+    const { result } = await renderHook(
+      () => useRecordAudioSheet({ isPresented: true, onDismiss }),
+      { wrapper },
+    );
+
+    await act(async () => await result.current.toggleRecording());
+
+    expect(result.current.error).toBe(
+      "Microphone permission is required to record.",
+    );
+    expect(result.current.isRecording).toBe(false);
+  });
+
   it("saves a pending-sync audio file", async () => {
     const { result } = await renderHook(
       () => ({
@@ -155,8 +163,6 @@ describe("useRecordAudioSheet", () => {
       }),
       { wrapper },
     );
-
-    (await waitFor(() => expect(result.current.media.isLoaded))).toBe(true);
 
     await act(async () => await result.current.sheet.toggleRecording());
     mockRecorder.isRecording = true;
