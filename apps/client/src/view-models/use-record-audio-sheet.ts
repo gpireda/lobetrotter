@@ -8,6 +8,8 @@ import {
 } from "@/models/media";
 import { useMedia } from "@/state/media";
 import {
+  AudioQuality,
+  RecordingOptions,
   RecordingPresets,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
@@ -28,16 +30,18 @@ type UseRecordAudioSheetInput = {
   onDismiss: () => void;
 };
 
+const recordingOptions: RecordingOptions = {
+  ...RecordingPresets.HIGH_QUALITY,
+  isMeteringEnabled: true,
+};
+
 export function useRecordAudioSheet({
   isPresented,
   onDismiss,
 }: UseRecordAudioSheetInput) {
   const { addMedia } = useMedia();
 
-  const recorder = useAudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-    isMeteringEnabled: true,
-  });
+  const recorder = useAudioRecorder(recordingOptions);
   const recorderState = useAudioRecorderState(recorder, 500);
   const player = useAudioPlayer(null);
   const playerStatus = useAudioPlayerStatus(player);
@@ -128,7 +132,7 @@ export function useRecordAudioSheet({
       allowsRecording: true,
     });
 
-    await recorder.prepareToRecordAsync({ isMeteringEnabled: true });
+    await recorder.prepareToRecordAsync(recordingOptions);
 
     if (!presentedRef.current) return;
 

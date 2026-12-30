@@ -1,30 +1,14 @@
 import HomeScreen from "@/app";
 import RootLayout from "@/app/_layout";
 import CaptureScreen from "@/app/capture";
-import { Media } from "@/models/media";
 import { waitFor } from "@testing-library/react-native";
 import { AudioPlayer, AudioRecorder, RecorderState } from "expo-audio";
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { ReactNode } from "react";
 
-jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async () => undefined),
-  loadPendingMedia: jest.fn(async () => []),
-  updateMedia: jest.fn(async (media: Media) => media),
-}));
-
-jest.mock("@/services/connectivity", () => ({
-  isNetworkReliable: jest.fn(async () => false),
-}));
-
-jest.mock("@/services/media-api", () => ({
-  postMedia: jest.fn(),
-}));
-
-jest.mock("expo-splash-screen", () => ({
-  preventAutoHideAsync: jest.fn(),
-  hideAsync: jest.fn(),
-}));
+jest.mock("@/services/media-store");
+jest.mock("@/services/connectivity");
+jest.mock("@/services/media-api");
 
 jest.mock("@expo/ui", () => {
   const { View } = require("react-native");

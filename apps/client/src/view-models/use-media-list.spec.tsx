@@ -1,23 +1,12 @@
-import { Media } from "@/models/media";
 import { MediaProvider, useMedia } from "@/state/media";
 import { mediaFixture } from "@/test/media-fixture";
 import { useMediaList } from "@/view-models/use-media-list";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { PropsWithChildren } from "react";
 
-jest.mock("@/services/media-store", () => ({
-  insertMedia: jest.fn(async () => undefined),
-  loadPendingMedia: jest.fn(async () => []),
-  updateMedia: jest.fn(async (media: Media) => media),
-}));
-
-jest.mock("@/services/connectivity", () => ({
-  isNetworkReliable: jest.fn(async () => false),
-}));
-
-jest.mock("@/services/media-api", () => ({
-  postMedia: jest.fn(),
-}));
+jest.mock("@/services/media-store");
+jest.mock("@/services/connectivity");
+jest.mock("@/services/media-api");
 
 describe("useMediaList", () => {
   it("is empty after the provider mounts", async () => {
