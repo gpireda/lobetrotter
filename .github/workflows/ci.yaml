@@ -82,7 +82,7 @@ jobs:
   comment:
     name: coverage comments
     needs: [changes, api, client]
-    if: always() && github.event_name == 'pull_request'
+    if: always() && !cancelled() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
