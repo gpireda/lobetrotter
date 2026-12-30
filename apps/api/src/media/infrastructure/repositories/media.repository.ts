@@ -1,6 +1,6 @@
 import { Media } from '@lobetrotter/media/domain/model/media';
 import { MediaRepository } from '@lobetrotter/media/domain/repositories';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { MediaMapper } from '@lobetrotter/media/infrastructure/mappers';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -43,7 +43,7 @@ export class DrizzleMediaRepository implements MediaRepository {
       where: { id },
     });
 
-    if (!record) throw new Error(`Media not found: ${id}`);
+    if (!record) throw new NotFoundException(`Media not found: ${id}`);
 
     return MediaMapper.toDomain(record);
   }
@@ -51,14 +51,15 @@ export class DrizzleMediaRepository implements MediaRepository {
     const { id } = media.snapshot();
     const record = MediaMapper.toPersistence(media);
 
-    const [entity] = await this.dbClient
+    const [storedRecord] = await this.dbClient
       .update(mediaTable)
       .set(record)
       .where(eq(mediaTable.id, id))
       .returning();
 
-    if (!entity) throw new Error(`Media update returned no record: ${id}`);
+    if (!storedRecord)
+      throw new Error(`Media update returned no record: ${id}`);
 
-    return MediaMapper.toDomain(entity);
+    return MediaMapper.toDomain(storedRecord);
   }
 }

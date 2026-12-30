@@ -4,6 +4,8 @@ import {
   Controller,
   Get,
   Logger,
+  Param,
+  ParseUUIDPipe,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -17,6 +19,8 @@ import {
   createMediaTitleSchema,
   GetMediaListResponseDto,
   getMediaListResponseSchema,
+  GetMediaResponseDto,
+  getMediaResponseSchema,
   mediaUpload,
 } from '@lobetrotter/api-schema';
 import { MediaDtoAssembler } from '@lobetrotter/media/application/adapters/http/assemblers';
@@ -50,6 +54,20 @@ export class MediaController {
     return getMediaListResponseSchema.parse(
       MediaDtoAssembler.toDtoList(mediaList),
     );
+  }
+
+  @Get('/:id')
+  @ApiOperation({ summary: 'Find a media by id' })
+  @ApiOkResponse({
+    description: 'Stored media',
+    standardSchema: getMediaResponseSchema,
+  })
+  async findById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<GetMediaResponseDto> {
+    const media = await this.mediaService.findById(id);
+
+    return getMediaResponseSchema.parse(MediaDtoAssembler.toDto(media));
   }
 
   @Post('/')
