@@ -8,9 +8,11 @@
     "scheme": "client",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.gpireda.lobetrotter",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.gpireda.lobetrotter",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
