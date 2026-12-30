@@ -41,9 +41,7 @@ export function createMediaSync(
       try {
         const created = await postMedia(item);
         remoteId = created.id;
-        console.log(created);
       } catch (cause) {
-        console.log(cause);
         uploads.delete(item.id);
         logError("Could not upload media.", cause);
         return;

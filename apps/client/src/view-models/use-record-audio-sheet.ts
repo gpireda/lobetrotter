@@ -8,7 +8,6 @@ import {
 } from "@/models/media";
 import { useMedia } from "@/state/media";
 import {
-  AudioQuality,
   RecordingOptions,
   RecordingPresets,
   requestRecordingPermissionsAsync,
