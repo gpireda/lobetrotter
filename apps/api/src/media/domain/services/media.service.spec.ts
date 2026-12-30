@@ -2,7 +2,7 @@ import { Media } from '@lobetrotter/media/domain/model';
 import { MEDIA_REPOSITORY } from '@lobetrotter/media/domain/repositories';
 import { MediaService } from '@lobetrotter/media/domain/services/media.service';
 import { FILE_UPLOADER } from '@lobetrotter/media/domain/storage';
-import { Logger } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('MediaService', () => {
@@ -100,52 +100,100 @@ describe('MediaService', () => {
     expect(savedMedia.snapshot().title).toBe(persisted.snapshot().title);
   });
 
-  it('logs and Error upload failure and still returns the stored media', async () => {
-    const logged = new Promise<void>((resolve) => {
-      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {
-        resolve();
+  describe('media storage error', () => {
+    let marked: Promise<Media>;
+
+    beforeEach(() => {
+      marked = new Promise<Media>((resolve) => {
+        mediaRepository.save.mockImplementation(async (media: Media) => {
+          resolve(media);
+          return media;
+        });
       });
     });
 
-    fileUploader.upload.mockRejectedValue(new Error('upload failed'));
+    it('marks media ERROR on storage failure and still returns the created row', async () => {
+      fileUploader.upload.mockRejectedValue(new Error('upload failed'));
 
-    const result = await mediaService.create(
-      'Standup',
-      fileBuffer,
-      contentType,
-    );
+      const result = await mediaService.create(
+        'Standup',
+        fileBuffer,
+        contentType,
+      );
 
-    await logged;
+      const errored = await marked;
 
-    expect(result).toBe(persisted);
-  });
-
-  it('logs a non-Error upload failure and still returns the stored media', async () => {
-    const logged = new Promise<void>((resolve) => {
-      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {
-        resolve();
-      });
+      expect(result).toBe(persisted);
+      expect(errored.snapshot().status).toBe(Media.Status.Error);
+      expect(errored.snapshot().url).toBeUndefined();
+      expect(mediaRepository.save).toHaveBeenCalledTimes(1);
     });
 
-    fileUploader.upload.mockRejectedValue('upload failed');
+    it('marks media ERROR on non-Error storage failure too', async () => {
+      const logged = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
 
-    const result = await mediaService.create(
-      'Standup',
-      fileBuffer,
-      contentType,
-    );
+      fileUploader.upload.mockRejectedValue('upload failed');
 
-    await logged;
+      await mediaService.create('Standup', fileBuffer, contentType);
+      const errored = await marked;
 
-    expect(result).toBe(persisted);
-    expect(mediaRepository.findById).not.toHaveBeenCalled();
-    expect(mediaRepository.save).not.toHaveBeenCalled();
+      expect(errored.snapshot().status).toBe(Media.Status.Error);
+      expect(logged).toHaveBeenCalledWith(
+        `Upload failed id=${persisted.snapshot().id}`,
+        'upload failed',
+      );
+    });
   });
+
+  it.each([new Error('db down'), 'string db failure'])(
+    'still resolves create without throwing when persisting upload failure also fails (%s)',
+    async (persistFailure) => {
+      const logged = new Promise<void>((resolve) => {
+        let calls = 0;
+
+        jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {
+          calls += 1;
+          if (calls === 2) resolve();
+        });
+      });
+
+      fileUploader.upload.mockRejectedValue(new Error('upload failed'));
+      mediaRepository.findById.mockRejectedValue(persistFailure);
+
+      await expect(
+        mediaService.create('Standup', fileBuffer, contentType),
+      ).resolves.toBe(persisted);
+
+      await logged;
+      expect(mediaRepository.save).not.toHaveBeenCalled();
+    },
+  );
 
   it('returns every media from the repository', async () => {
     const result = await mediaService.findAll();
 
     expect(mediaRepository.findAll).toHaveBeenCalledTimes(1);
     expect(result).toStrictEqual([persisted]);
+  });
+
+  it('findById returns the repository media', async () => {
+    const result = await mediaService.findById(persisted.snapshot().id);
+
+    expect(mediaRepository.findById).toHaveBeenCalledWith(
+      persisted.snapshot().id,
+    );
+    expect(result.snapshot()).toStrictEqual(persisted.snapshot());
+  });
+
+  it("findById propagates repository's NotFoundException", async () => {
+    mediaRepository.findById.mockRejectedValue(
+      new NotFoundException('Media not found'),
+    );
+
+    await expect(mediaService.findById('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

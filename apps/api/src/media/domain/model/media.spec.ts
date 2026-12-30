@@ -62,6 +62,13 @@ describe('Media', () => {
     expect(media.snapshot().url).toBeUndefined();
   });
 
+  it('marks media as error without setting url', () => {
+    const media = Media.create();
+    media.markError();
+    expect(media.snapshot().status).toBe(Media.Status.Error);
+    expect(media.snapshot().url).toBeUndefined();
+  });
+
   it('rejects an invalid status', () => {
     expect(() =>
       Media.reconstitute({
