@@ -4,6 +4,7 @@ import {
   MediaStatus,
   MediaType,
 } from "@/models/media";
+import { discardRecordingFile } from "@/services/audio-store";
 import { Directory, File, Paths } from "expo-file-system";
 import { openDatabaseAsync, SQLiteDatabase } from "expo-sqlite";
 
@@ -86,27 +87,24 @@ export async function insertMedia(item: Media): Promise<Media> {
   return readMedia(db, item.id, "Media insert returned no record.");
 }
 
-export async function updateMedia(item: Media): Promise<Media> {
+export async function attachRemoteId(
+  localId: string,
+  remoteId: string,
+): Promise<void> {
   const db = await getDatabase();
 
   await db.runAsync(
-    `UPDATE media
-     SET remote_id = ?, status = ?, title = ?, timestamp = ?,
-         type = ?, duration = ?, meta = ?, tags = ?, uri = ?
-     WHERE id = ?`,
-    item.remoteId ?? null,
-    item.status,
-    item.title,
-    item.timestamp.toISOString(),
-    item.type,
-    item.duration ?? null,
-    item.meta ?? null,
-    JSON.stringify(item.tags),
-    item.uri ?? null,
-    item.id,
+    "UPDATE media SET remote_id = ? WHERE id = ?",
+    remoteId,
+    localId,
   );
+}
 
-  return readMedia(db, item.id, "Media update returned no record.");
+export async function deleteMedia(item: Media): Promise<void> {
+  const db = await getDatabase();
+
+  discardRecordingFile(item.uri ?? null);
+  await db.runAsync("DELETE FROM media WHERE id = ?", item.id);
 }
 
 async function readMedia(

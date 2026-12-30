@@ -1,3 +1,5 @@
+import type { GetMediaResponseDto } from "@lobetrotter/api-schema";
+
 export const MediaStatus = {
   PENDING: "PENDING",
   PENDING_SYNC: "PENDING_SYNC",
@@ -24,7 +26,6 @@ export type Media = {
   title: string;
   transcription?: string;
   type: MediaType;
-
   uri?: string;
 };
 
@@ -33,4 +34,16 @@ export const DEFAULT_MEDIA_TITLE = "Voice memo";
 export function mediaTitle(title: string) {
   const trimmed = title.trim();
   return trimmed.length > 0 ? trimmed : DEFAULT_MEDIA_TITLE;
+}
+
+export function mediaFromRemote(remote: GetMediaResponseDto): Media {
+  return {
+    id: remote.id,
+    remoteId: remote.id,
+    status: remote.status,
+    tags: [],
+    timestamp: new Date(remote.createdAt),
+    title: remote.title,
+    type: remote.type,
+  };
 }

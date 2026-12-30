@@ -1,5 +1,9 @@
 import { MediaStatus, MediaType } from "@/models/media";
-import { postMedia } from "@/services/media-api";
+import {
+  fetchMediaById,
+  fetchMediaList,
+  postMedia,
+} from "@/services/media-api";
 import { mediaFixture } from "@/test/media-fixture";
 import { Directory, File, Paths } from "expo-file-system";
 
@@ -9,6 +13,7 @@ const created = {
   title: "Voice memo",
   type: MediaType.AUDIO,
   createdAt: "2026-12-25T12:00:00.000Z",
+  stored: false,
 };
 
 describe("postMedia", () => {
@@ -119,6 +124,185 @@ describe("postMedia", () => {
 
     await expect(postMedia(mediaFixture({ uri: file.uri }))).rejects.toThrow(
       "Media upload returned an invalid response.",
+    );
+  });
+
+  it("throws when the upload response is not OK", async () => {
+    const file = seedAudio("1735123456789.m4a");
+
+    jest.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 503,
+    } as Response);
+
+    await expect(postMedia(mediaFixture({ uri: file.uri }))).rejects.toThrow(
+      "Media upload failed with status 503",
+    );
+  });
+
+  it("appends a file part whose bytes match the recording", async () => {
+    const file = seedAudio("1735123456789.m4a");
+    const append = jest.spyOn(FormData.prototype, "append");
+
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => created,
+    } as Response);
+
+    await postMedia(mediaFixture({ uri: file.uri }));
+
+    const filePart = append.mock.calls.find(
+      ([name]) => name === "file",
+    )?.[1] as unknown as { bytes: () => Promise<Uint8Array> };
+
+    expect(filePart).toBeDefined();
+
+    const bytes = await filePart.bytes();
+    expect(new TextDecoder().decode(bytes)).toBe("memo-bytes");
+  });
+});
+
+describe("fetchMediaList", () => {
+  const originalUrl = process.env.EXPO_PUBLIC_API_URL;
+
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = "http://localhost:3000";
+    globalThis.fetch = jest.fn();
+  });
+
+  afterEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = originalUrl;
+    jest.restoreAllMocks();
+  });
+
+  it("throws when the base URL is missing without calling fetch", async () => {
+    delete process.env.EXPO_PUBLIC_API_URL;
+
+    await expect(fetchMediaList()).rejects.toThrow(
+      "Invalid environment variables:",
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("gets /v1/media without a double slash and returns the parsed list", async () => {
+    process.env.EXPO_PUBLIC_API_URL = "http://localhost:3000/";
+    const list = [
+      created,
+      { ...created, id: "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a68" },
+    ];
+
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => list,
+    } as Response);
+
+    await expect(fetchMediaList()).resolves.toEqual(list);
+    expect(fetch).toHaveBeenCalledWith("http://localhost:3000/v1/media");
+  });
+
+  it("returns an empty array when the API returns no media", async () => {
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    } as Response);
+
+    await expect(fetchMediaList()).resolves.toEqual([]);
+  });
+
+  it("throws when the list response is not OK", async () => {
+    jest.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 500,
+    } as Response);
+
+    await expect(fetchMediaList()).rejects.toThrow(
+      "Failed to fetch media list with status 500",
+    );
+  });
+
+  it("throws when the list response fails schema validation", async () => {
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => [{ id: "not-a-uuid" }],
+    } as Response);
+
+    await expect(fetchMediaList()).rejects.toThrow(
+      "Media list returned an invalid response",
+    );
+  });
+});
+
+describe("fetchMedia", () => {
+  const originalUrl = process.env.EXPO_PUBLIC_API_URL;
+  const storedDto = { ...created, stored: true };
+
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = "http://localhost:3000";
+    globalThis.fetch = jest.fn();
+  });
+
+  afterEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = originalUrl;
+    jest.restoreAllMocks();
+  });
+
+  it("throws when the base URL is missing without calling fetch", async () => {
+    delete process.env.EXPO_PUBLIC_API_URL;
+
+    await expect(fetchMediaById(created.id)).rejects.toThrow(
+      "Invalid environment variables:",
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("gets /v1/media/:id without a double slash and returns stored dto", async () => {
+    process.env.EXPO_PUBLIC_API_URL = "http://localhost:3000/";
+
+    jest.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => storedDto,
+    } as Response);
+
+    await expect(fetchMediaById(created.id)).resolves.toEqual(storedDto);
+    expect(fetch).toHaveBeenCalledWith(
+      `http://localhost:3000/v1/media/${created.id}`,
+    );
+  });
+
+  it("throws when the single media response is not OK (404, 500)", async () => {
+    jest.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as Response);
+
+    await expect(fetchMediaById(created.id)).rejects.toThrow(
+      "Failed to fetch media with status 404",
+    );
+  });
+
+  it("throws when the response fails schema validation or exposes url", async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...storedDto, url: "bucket/path" }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          id: created.id,
+          status: created.status,
+          type: created.type,
+          title: created.title,
+          createdAt: created.createdAt,
+        }),
+      } as Response);
+
+    await expect(fetchMediaById(created.id)).rejects.toThrow(
+      "Media returned an invalid response",
+    );
+    await expect(fetchMediaById(created.id)).rejects.toThrow(
+      "Media returned an invalid response",
     );
   });
 });
