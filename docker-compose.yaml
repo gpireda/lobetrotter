@@ -54,5 +54,21 @@ services:
       timeout: 5s
       retries: 10
 
+  worker:
+    build:
+      context: .
+      dockerfile: ./apps/worker/Dockerfile.dev
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./apps/worker/src
+          target: /app/src
+        - action: rebuild
+          path: ./apps/worker/pyproject.toml
+        - action: rebuild
+          path: ./apps/worker/uv.lock
+        - action: rebuild
+          path: ./apps/worker/Dockerfile.dev
+
 volumes:
   pgdata:
