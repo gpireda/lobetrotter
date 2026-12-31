@@ -5,6 +5,7 @@
 ![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-000020?style=flat-square&logo=expo&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 
 Lobetrotter lets you record voice memos in an offline-first Expo client and stores them durably through its NestJS API. Audio is the only supported media type today.
 
@@ -14,8 +15,9 @@ Lobetrotter lets you record voice memos in an offline-first Expo client and stor
 - **Database** — PostgreSQL via Drizzle ORM.
 - **Object storage** — Supabase Storage.
 - **Client** — Expo (React Native) app with an offline-first SQLite outbox, upload retries, and a pull-to-refresh media feed.
+- **Worker (scaffold)** — Python 3.15 managed with `uv`, with `faststream`, `pyarrow`, and `pydantic` declared; the processing pipeline is not implemented yet.
 
-> **Status:** Active build. API audio ingestion, non-blocking storage uploads, OpenAPI-documented contracts, and isolated PostgreSQL e2e tests are implemented, alongside the offline-first Expo client. The Python worker and RAG query endpoint are not built yet — see [Known limits & roadmap](#known-limits--roadmap).
+> **Status:** Active build. API audio ingestion, non-blocking storage uploads, OpenAPI-documented contracts, and isolated PostgreSQL e2e tests are implemented, alongside the offline-first Expo client. The Python worker scaffold (uv-managed package, lint/test CI, and a dev container) is in place, but the processing pipeline and RAG query endpoint are not built yet — see [Known limits & roadmap](#known-limits--roadmap).
 
 ## Core functionality
 
@@ -147,7 +149,7 @@ Prefer an editor-based client over cURL? [`docs/http/media.http`](docs/http/medi
 | --- | --- |
 | `apps/api` | **Core** — NestJS HTTP API, Drizzle ORM, PostgreSQL, Supabase Storage, Scalar OpenAPI docs |
 | `packages/api-schema` | **Core** — Shared Zod schemas and inferred TypeScript DTOs |
-| `apps/worker` | **Next milestone** — Placeholder Python package; the worker is yet to be developed and integrated with the API |
+| `apps/worker` | **Worker (scaffold)** — Python 3.15 managed with `uv`, with `faststream`, `pyarrow`, and `pydantic` declared; the processing pipeline is not implemented yet.
 | `apps/client` | **Client** — Expo / React Native app with offline-first capture, upload retries, and stored-state reconciliation |
 
 ## Prerequisites
@@ -156,6 +158,7 @@ Prefer an editor-based client over cURL? [`docs/http/media.http`](docs/http/medi
 - pnpm 12 (`devEngines.packageManager`)
 - Docker (for PostgreSQL and the API via Docker Compose)
 - Supabase project credentials (for object storage)
+- [`uv`](https://docs.astral.sh/uv/) (worker scaffold)
 
 ## Quick start
 
@@ -189,9 +192,20 @@ The client keeps an offline-first SQLite outbox, retries uploads, and reconciles
 
 </details>
 
+<details>
+<summary>Run the worker scaffold</summary>
+
+```bash
+pnpm worker:sync
+pnpm worker:dev   # prints Hello from worker!
+```
+
+</details>
+
 ## Testing & CI
 
-CI runs on pushes to `main` and pull requests via path-filtered GitHub Actions workflows (`.github/workflows/ci.yaml`), posting step outcomes and coverage tables directly on PRs.
+CI runs on pushes to `main` and pull requests via path-filtered GitHub Actions workflows (`.github/workflows/ci.yaml`), running API, client, and worker checks and posting step outcomes and coverage tables directly on PRs.
+
 
 ```bash
 pnpm --filter @lobetrotter/api-schema build
@@ -200,6 +214,8 @@ pnpm api:test:cov        # API unit tests + coverage report
 pnpm api:test:e2e        # API e2e tests against isolated lobetrotter_test DB
 pnpm --filter client typecheck
 pnpm client:test:cov
+pnpm worker:lint
+pnpm worker:test         # passes with zero tests via exit-code-5 handling
 ```
 
 ## Known limits & roadmap
@@ -214,6 +230,7 @@ pnpm client:test:cov
 **Roadmap:**
 
 - **Next milestone — worker development & API integration:**
+  - Worker scaffold is in place (`apps/worker`): uv-managed Python 3.15 package, dev container, workspace scripts, and lint/test CI.
   - API publishes domain events to a RabbitMQ topic exchange + queue, carrying a storage reference for the uploaded audio (the broker is not in `docker-compose.yaml` yet).
   - Broker-decoupled, DB-less Python worker consumes events, fetches the audio via the storage reference, transcribes and embeds it, uploads embeddings as `.parquet` to Supabase Storage, then notifies the API.
   - API pulls the Parquet embeddings back from Supabase and persists them in PostgreSQL (`pgvector`), advancing `status` to `DONE` (or `ERROR` on failure).
