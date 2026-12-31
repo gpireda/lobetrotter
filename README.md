@@ -1,5 +1,11 @@
 # Lobetrotter
 
+[![CI](https://img.shields.io/github/actions/workflow/status/gpireda/lobetrotter/ci.yaml?branch=main&style=flat-square)](https://github.com/gpireda/lobetrotter/actions/workflows/ci.yaml)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-000020?style=flat-square&logo=expo&logoColor=white)
+
 Lobetrotter lets you record voice memos in an offline-first Expo client and stores them durably through its NestJS API. Audio is the only supported media type today.
 
 ## Technologies used
