@@ -2,9 +2,9 @@
   "name": "worker",
   "version": "0.0.1",
   "scripts": {
-    "dev": "uv run python -m src.main",
-    "start": "uv run python -m src.main",
-    "lint": "uv run ruff check",
-    "test": "uv run pytest || [ $? -eq 5 ]"
+    "dev": "uv run --locked worker",
+    "start": "uv run --locked worker",
+    "lint": "uv run --locked ruff check .",
+    "test": "uv run --locked pytest || [ $? -eq 5 ]"
   }
 }
