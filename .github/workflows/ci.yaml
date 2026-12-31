@@ -43,6 +43,7 @@ jobs:
               - '.github/workflows/ci.yaml'
               - '.github/workflows/ci-api.yaml'
               - '.github/workflows/ci-client.yaml'
+              - '.github/workflows/ci-worker.yaml'
             client:
               - 'apps/client/**'
               - 'packages/api-schema/**'
@@ -53,6 +54,7 @@ jobs:
               - '.github/workflows/ci.yaml'
               - '.github/workflows/ci-api.yaml'
               - '.github/workflows/ci-client.yaml'
+              - '.github/workflows/ci-worker.yaml'
             worker:
               - 'apps/worker/**'
               - 'package.json'
@@ -62,6 +64,7 @@ jobs:
               - '.github/workflows/ci.yaml'
               - '.github/workflows/ci-api.yaml'
               - '.github/workflows/ci-client.yaml'
+              - '.github/workflows/ci-worker.yaml'
 
   api:
     name: api
@@ -79,9 +82,17 @@ jobs:
       contents: read
     uses: ./.github/workflows/ci-client.yaml
 
+  worker:
+    name: worker
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-worker.yaml
+
   comment:
     name: coverage comments
-    needs: [changes, api, client]
+    needs: [changes, api, client, worker]
     if: always() && !cancelled() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -174,6 +185,19 @@ jobs:
                 '',
                 ...coverageTable('apps/client/coverage/coverage-summary.json'),
                 '',
+              );
+            }
+
+            if ('${{ needs.worker.result }}' !== 'skipped') {
+              const lint = '${{ needs.worker.outputs.lint }}';
+              const test = '${{ needs.worker.outputs.test }}';
+              lines.push(
+                '## Worker CI',
+                '',
+                '| Step | Result |',
+                '| --- | --- |',
+                `| Lint | ${icon(lint)} ${lint} |`,
+                `| Tests | ${icon(test)} ${test} |`,
               );
             }
 

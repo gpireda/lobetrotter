@@ -1,0 +1,44 @@
+name: Worker CI
+
+on:
+  workflow_call:
+    outputs:
+      lint:
+        description: Lint step outcome
+        value: ${{ jobs.worker.outputs.lint }}
+      test:
+        description: Tests step outcome
+        value: ${{ jobs.worker.outputs.test }}
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    name: worker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      lint: ${{ steps.lint.outcome }}
+      test: ${{ steps.test.outcome }}
+    defaults:
+      run:
+        working-directory: apps/worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        id: lint
+        run: uv run --locked ruff check .
+
+      - name: Tests
+        id: test
+        run: uv run --locked pytest || [ $? -eq 5 ]
