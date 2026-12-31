@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:3000
+# Replace with the id returned by POST /v1/media
+@mediaId = paste-uploaded-media-id
+
+### Upload a voice memo
+# The multipart `< ./memo.m4a` path below is editor-dependent; change it to the correct path for your editor/client if applicable.
+# `./memo.m4a` must resolve to an actual audio file available to the client.
+POST {{baseUrl}}/v1/media
+Content-Type: multipart/form-data; boundary=----LobetrotterBoundary
+
+------LobetrotterBoundary
+Content-Disposition: form-data; name="title"
+
+Morning idea
+------LobetrotterBoundary
+Content-Disposition: form-data; name="file"; filename="memo.m4a"
+Content-Type: audio/mp4
+
+< ./memo.m4a
+------LobetrotterBoundary--
+
+### List media
+GET {{baseUrl}}/v1/media
+
+### Get media by ID
+GET {{baseUrl}}/v1/media/{{mediaId}}
+
+### Interactive API docs
+GET {{baseUrl}}/api
+
