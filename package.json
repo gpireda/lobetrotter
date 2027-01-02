@@ -29,10 +29,13 @@
     "test:cov": "turbo run test:cov",
     "worker:compose:up": "docker compose up --build --watch worker",
     "worker:dev:build": "docker build -f apps/worker/Dockerfile.dev -t lobetrotter-worker-dev .",
-    "worker:dev": "uv run --directory apps/worker --locked worker",
-    "worker:lint": "uv run --directory apps/worker --locked ruff check .",
-    "worker:sync": "uv sync --directory apps/worker --locked",
-    "worker:test": "uv run --directory apps/worker --locked pytest || [ $? -eq 5 ]"
+    "worker:dev": "pnpm --filter worker dev",
+    "worker:format": "pnpm --filter worker format",
+    "worker:format:check": "pnpm --filter worker format:check",
+    "worker:lint": "pnpm --filter worker lint",
+    "worker:lint:fix": "pnpm --filter worker lint:fix",
+    "worker:sync": "pnpm --filter worker sync",
+    "worker:test": "pnpm --filter worker test"
   },
   "keywords": [],
   "author": "",
