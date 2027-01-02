@@ -176,6 +176,8 @@ pnpm compose:up
 pnpm api:db:migrate
 ```
 
+`pnpm install` also installs the lefthook `pre-push` hook (skipped in CI).
+
 Interactive API docs are available at `http://localhost:3000/api` (`http://localhost:3000/api-json` and `/api-yaml` for raw specs). From there you can exercise ingestion directly; the mobile client below is not required.
 
 <details>
@@ -222,6 +224,14 @@ pnpm client:test:cov
 pnpm worker:lint
 pnpm worker:format:check
 pnpm worker:test         # passes with zero tests via exit-code-5 handling
+```
+
+Lint/format checks for only the files changed in your push run automatically on `git push`.
+Run them manually or bypass once in an emergency:
+
+```bash
+pnpm exec lefthook run pre-push
+LEFTHOOK=0 git push     # bypass one push; git push --no-verify works too
 ```
 
 ## Known limits & roadmap
