@@ -150,6 +150,7 @@ jobs:
 
             if ('${{ needs.api.result }}' !== 'skipped') {
               const lint = '${{ needs.api.outputs.lint }}';
+              const format = '${{ needs.api.outputs.format }}';
               const unit = '${{ needs.api.outputs.unit }}';
               const migrate = '${{ needs.api.outputs.migrate }}';
               const e2e = '${{ needs.api.outputs.e2e }}';
@@ -159,6 +160,7 @@ jobs:
                 '| Step | Result |',
                 '| --- | --- |',
                 `| Lint | ${icon(lint)} ${lint} |`,
+                `| Format | ${icon(format)} ${format} |`,
                 `| Unit tests | ${icon(unit)} ${unit} |`,
                 `| Migrations | ${icon(migrate)} ${migrate} |`,
                 `| E2E tests | ${icon(e2e)} ${e2e} |`,

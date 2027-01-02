@@ -6,6 +6,9 @@ on:
       lint:
         description: Lint step outcome
         value: ${{ jobs.api.outputs.lint }}
+      format:
+        description: Format check step outcome
+        value: ${{ jobs.api.outputs.format }}
       unit:
         description: Unit tests step outcome
         value: ${{ jobs.api.outputs.unit }}
@@ -30,6 +33,7 @@ jobs:
       contents: read
     outputs:
       lint: ${{ steps.lint.outcome }}
+      format: ${{ steps.format.outcome }}
       unit: ${{ steps.unit.outcome }}
       migrate: ${{ steps.migrate.outcome }}
       e2e: ${{ steps.e2e.outcome }}
@@ -68,6 +72,10 @@ jobs:
       - name: Lint
         id: lint
         run: pnpm exec turbo run lint --filter=api
+
+      - name: Format
+        id: format
+        run: pnpm exec turbo run format:check --filter=api
 
       - name: Unit tests
         id: unit
