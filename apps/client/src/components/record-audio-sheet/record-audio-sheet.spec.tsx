@@ -6,7 +6,8 @@ import { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('@expo/ui', () => {
-  const { View } = require('react-native');
+  const { View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
 
   return {
     BottomSheet: ({

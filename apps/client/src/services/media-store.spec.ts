@@ -24,9 +24,10 @@ type SqliteDatabase = {
 };
 
 jest.mock('expo-sqlite', () => {
-  const { DatabaseSync } = require('node:sqlite') as {
+  const { DatabaseSync } = jest.requireActual<{
     DatabaseSync: new (path: string) => SqliteDatabase;
-  };
+  }>('node:sqlite');
+
   const mockSqlite = new DatabaseSync(':memory:');
 
   function bindParams(params: unknown[]) {

@@ -11,7 +11,8 @@ jest.mock('@/services/connectivity');
 jest.mock('@/services/media-api');
 
 jest.mock('@expo/ui', () => {
-  const { View } = require('react-native');
+  const { View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
 
   return {
     BottomSheet: ({

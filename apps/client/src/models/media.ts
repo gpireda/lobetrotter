@@ -7,12 +7,14 @@ export const MediaStatus = {
   DONE: 'DONE',
 } as const;
 
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- const + companion type
 export type MediaStatus = (typeof MediaStatus)[keyof typeof MediaStatus];
 
 export const MediaType = {
   AUDIO: 'AUDIO',
 };
 
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- const + companion type
 export type MediaType = (typeof MediaType)[keyof typeof MediaType];
 
 export type Media = {
