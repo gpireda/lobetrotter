@@ -4,7 +4,7 @@ import {
   use,
   useMemo,
   useState,
-} from "react";
+} from 'react';
 
 type CaptureOverlayContextValue = {
   recordAudioOpen: boolean;
@@ -42,7 +42,7 @@ export function useCaptureOverlayState() {
 
   if (!context) {
     throw new Error(
-      "useCaptureOverlayState must be used within CaptureOverlayProvider.",
+      'useCaptureOverlayState must be used within CaptureOverlayProvider.',
     );
   }
 

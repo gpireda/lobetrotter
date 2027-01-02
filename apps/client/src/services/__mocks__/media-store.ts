@@ -1,4 +1,4 @@
-import { Media } from "@/models/media";
+import { Media } from '@/models/media';
 
 export const attachRemoteId = jest.fn(async () => undefined);
 export const deleteMedia = jest.fn(async () => undefined);

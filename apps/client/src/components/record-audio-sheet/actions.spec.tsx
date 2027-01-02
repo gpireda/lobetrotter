@@ -1,24 +1,24 @@
-import { RecordAudioSheetActions } from "@/components/record-audio-sheet/actions";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { RecordAudioSheetActions } from '@/components/record-audio-sheet/actions';
+import { render, screen, userEvent } from '@testing-library/react-native';
 
-describe("RecordAudioSheetActions", () => {
-  it("shows idle cancel and start recording", async () => {
+describe('RecordAudioSheetActions', () => {
+  it('shows idle cancel and start recording', async () => {
     await render(<RecordAudioSheetActions {...actionProps()} />);
 
-    expect(screen.getByLabelText("Cancel")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Start recording")).toBeOnTheScreen();
-    expect(screen.queryByLabelText("Save recording")).toBeNull();
+    expect(screen.getByLabelText('Cancel')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Start recording')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Save recording')).toBeNull();
   });
 
-  it("shows stop while recording", async () => {
+  it('shows stop while recording', async () => {
     await render(
       <RecordAudioSheetActions {...actionProps({ isRecording: true })} />,
     );
 
-    expect(screen.getByLabelText("Stop recording")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Stop recording')).toBeOnTheScreen();
   });
 
-  it("shows review controls and calls save", async () => {
+  it('shows review controls and calls save', async () => {
     const onSave = jest.fn();
 
     await render(
@@ -27,10 +27,10 @@ describe("RecordAudioSheetActions", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Discard")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Play recording")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Discard')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Play recording')).toBeOnTheScreen();
 
-    await userEvent.press(screen.getByLabelText("Save recording"));
+    await userEvent.press(screen.getByLabelText('Save recording'));
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,4 @@
-import * as Network from "expo-network";
+import * as Network from 'expo-network';
 
 export function useIsNetworkReliable() {
   const state = Network.useNetworkState();

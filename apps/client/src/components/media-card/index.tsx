@@ -1,1 +1,1 @@
-export { default } from "./media-card";
+export { default } from './media-card';

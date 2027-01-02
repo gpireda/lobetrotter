@@ -1,13 +1,13 @@
-import AppTabs from "@/components/app-tabs";
-import RecordAudioSheet from "@/components/record-audio-sheet";
-import { CaptureOverlayProvider } from "@/state/capture-overlay";
-import { MediaProvider } from "@/state/media";
-import { useCaptureOverlay } from "@/view-models/use-capture-overlay";
-import { useRecordAudioSheet } from "@/view-models/use-record-audio-sheet";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
-import { Alert, useColorScheme } from "react-native";
+import AppTabs from '@/components/app-tabs';
+import RecordAudioSheet from '@/components/record-audio-sheet';
+import { CaptureOverlayProvider } from '@/state/capture-overlay';
+import { MediaProvider } from '@/state/media';
+import { useCaptureOverlay } from '@/view-models/use-capture-overlay';
+import { useRecordAudioSheet } from '@/view-models/use-record-audio-sheet';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
+import { Alert, useColorScheme } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,7 +18,7 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
   }, []);
 
-  const theme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+  const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
 
   return (
     <ThemeProvider value={theme}>
@@ -57,13 +57,13 @@ function RecordAudioSheetBinding({
 
   function confirmDiscard() {
     Alert.alert(
-      "Discard recording?",
-      "The current timer and recording will be discarded.",
+      'Discard recording?',
+      'The current timer and recording will be discarded.',
       [
-        { text: "Keep", style: "cancel" },
+        { text: 'Keep', style: 'cancel' },
         {
-          text: "Discard",
-          style: "destructive",
+          text: 'Discard',
+          style: 'destructive',
           onPress: () => sheet.discard(),
         },
       ],

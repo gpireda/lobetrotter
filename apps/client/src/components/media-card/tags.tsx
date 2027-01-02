@@ -1,9 +1,9 @@
-import { Radius, Space } from "@/constants/theme";
-import { Media } from "@/models/media";
-import { useTheme } from "@/hooks/use-theme";
-import { StyleSheet, Text, View } from "react-native";
+import { Radius, Space } from '@/constants/theme';
+import { Media } from '@/models/media';
+import { useTheme } from '@/hooks/use-theme';
+import { StyleSheet, Text, View } from 'react-native';
 
-type TagsProps = Pick<Media, "tags">;
+type TagsProps = Pick<Media, 'tags'>;
 
 export function Tags({ tags }: TagsProps) {
   const theme = useTheme();
@@ -28,20 +28,20 @@ export function Tags({ tags }: TagsProps) {
 
 const styles = StyleSheet.create({
   tags: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Space.chipGap,
   },
   tag: {
     height: 20,
     paddingHorizontal: 10,
     borderRadius: Radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tagLabel: {
     fontSize: 10,
     lineHeight: 14,
-    fontWeight: "500",
+    fontWeight: '500',
   },
 });

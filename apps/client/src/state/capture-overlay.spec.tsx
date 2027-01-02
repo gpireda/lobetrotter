@@ -1,17 +1,17 @@
-import { act, renderHook } from "@testing-library/react-native";
-import { PropsWithChildren } from "react";
+import { act, renderHook } from '@testing-library/react-native';
+import { PropsWithChildren } from 'react';
 
 import {
   CaptureOverlayProvider,
   useCaptureOverlayState,
-} from "@/state/capture-overlay";
+} from '@/state/capture-overlay';
 
 function wrapper({ children }: PropsWithChildren) {
   return <CaptureOverlayProvider>{children}</CaptureOverlayProvider>;
 }
 
-describe("CaptureOverlayProvider", () => {
-  it("opens the audio sheet from Capture and closes it from Notes or dismiss", async () => {
+describe('CaptureOverlayProvider', () => {
+  it('opens the audio sheet from Capture and closes it from Notes or dismiss', async () => {
     const { result } = await renderHook(() => useCaptureOverlayState(), {
       wrapper,
     });

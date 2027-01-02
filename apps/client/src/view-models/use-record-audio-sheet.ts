@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 import {
   DEFAULT_MEDIA_TITLE,
   MediaStatus,
   mediaTitle,
   MediaType,
-} from "@/models/media";
-import { useMedia } from "@/state/media";
+} from '@/models/media';
+import { useMedia } from '@/state/media';
 import {
   RecordingOptions,
   RecordingPresets,
@@ -16,8 +16,8 @@ import {
   useAudioPlayerStatus,
   useAudioRecorder,
   useAudioRecorderState,
-} from "expo-audio";
-import { discardRecordingFile, persistRecording } from "@/services/audio-store";
+} from 'expo-audio';
+import { discardRecordingFile, persistRecording } from '@/services/audio-store';
 
 const WAVEFORM_BAR_COUNT = 32;
 const METERING_POLL_MS = 80;
@@ -109,7 +109,7 @@ export function useRecordAudioSheet({
           await recorder.stop();
         }
       } catch (cause) {
-        console.error(new Error("Could not stop recording.", { cause }));
+        console.error(new Error('Could not stop recording.', { cause }));
       } finally {
         player.pause();
         setIsRecording(false);
@@ -128,7 +128,7 @@ export function useRecordAudioSheet({
     const permission = await requestRecordingPermissionsAsync();
 
     if (!permission.granted) {
-      setError("Microphone permission is required to record.");
+      setError('Microphone permission is required to record.');
       return;
     }
 
@@ -165,7 +165,7 @@ export function useRecordAudioSheet({
     setIsRecording(false);
 
     if (!uri) {
-      setError("Could not keep the recording.");
+      setError('Could not keep the recording.');
       return;
     }
 
@@ -174,7 +174,7 @@ export function useRecordAudioSheet({
     setReviewDurationMillis(durationMillis);
     setError(
       durationMillis < MIN_SAVE_DURATION_MS
-        ? "Recording is too short to save."
+        ? 'Recording is too short to save.'
         : null,
     );
   }
@@ -191,7 +191,7 @@ export function useRecordAudioSheet({
         await startRecording();
       }
     } catch (cause) {
-      const failure = new Error("Could not record audio", { cause });
+      const failure = new Error('Could not record audio', { cause });
       console.error(failure);
       setIsRecording(false);
       setError(failure.message);
@@ -226,7 +226,7 @@ export function useRecordAudioSheet({
 
       player.play();
     } catch (cause) {
-      const failure = new Error("Could not play recording.", { cause });
+      const failure = new Error('Could not play recording.', { cause });
       console.error(failure);
       setError(failure.message);
     } finally {
@@ -240,7 +240,7 @@ export function useRecordAudioSheet({
         await recorder.stop();
       }
     } catch (cause) {
-      console.error(new Error("Could not stop recording.", { cause }));
+      console.error(new Error('Could not stop recording.', { cause }));
     }
 
     player.pause();
@@ -254,7 +254,7 @@ export function useRecordAudioSheet({
         await recorder.stop();
       }
     } catch (cause) {
-      console.error(new Error("Could not stop recording.", { cause }));
+      console.error(new Error('Could not stop recording.', { cause }));
       setIsRecording(false);
     }
 
@@ -264,7 +264,7 @@ export function useRecordAudioSheet({
       const targetUri = reviewUri ?? recorder.uri ?? recorder.getStatus().url;
       discardRecordingFile(targetUri);
     } catch (cause) {
-      console.error(new Error("Could not discard recording.", { cause }));
+      console.error(new Error('Could not discard recording.', { cause }));
     }
 
     setIsRecording(false);
@@ -298,7 +298,7 @@ export function useRecordAudioSheet({
         type: MediaType.AUDIO,
         tags: [],
         duration: formatTick(reviewTick),
-        meta: "Saved locally",
+        meta: 'Saved locally',
         uri: storedUri,
       });
 
@@ -311,7 +311,7 @@ export function useRecordAudioSheet({
       durationMillisRef.current = 0;
       onDismiss();
     } catch (cause) {
-      const failure = new Error("Could not save recording.", { cause });
+      const failure = new Error('Could not save recording.', { cause });
       console.error(failure);
       setError(failure.message);
     } finally {
@@ -343,8 +343,8 @@ export function formatTick(tick: number) {
   const minutes = Math.floor(tick / 60);
   const seconds = tick % 60;
 
-  const formattedMinutes = String(minutes).padStart(2, "0");
-  const formattedSeconds = String(seconds).padStart(2, "0");
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(seconds).padStart(2, '0');
 
   return `${formattedMinutes}:${formattedSeconds}`;
 }
