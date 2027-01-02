@@ -220,6 +220,7 @@ pnpm --filter client lint
 pnpm --filter client format:check
 pnpm client:test:cov
 pnpm worker:lint
+pnpm worker:format:check
 pnpm worker:test         # passes with zero tests via exit-code-5 handling
 ```
 
