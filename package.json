@@ -41,6 +41,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "lefthook": "^2.3.3",
     "turbo": "^2.11.17"
   },
   "devEngines": {

@@ -1,0 +1,44 @@
+# Lint/format only the files changed in this push, per workspace package.
+glob_matcher: doublestar
+
+pre-push:
+  jobs:
+    - name: api lint
+      root: apps/api/
+      glob: "**/*.ts"
+      run: pnpm exec eslint {push_files}
+
+    - name: api format
+      root: apps/api/
+      glob: "**/*.ts"
+      run: pnpm exec prettier --check {push_files}
+
+    - name: api-schema lint
+      root: apps/api-schema/
+      glob: "**/*.ts"
+      run: pnpm exec eslint {push_files}
+
+    - name: api-schema format
+      root: apps/api-schema/
+      glob: "**/*.ts"
+      run: pnpm exec prettier --check {push_files}
+
+    - name: client lint
+      root: apps/client/
+      glob: "**/*.{ts,tsx}"
+      run: pnpm exec eslint {push_files}
+
+    - name: client format
+      root: apps/client/
+      glob: "**/*.{ts,tsx}"
+      run: pnpm exec prettier --check {push_files}
+
+    - name: worker lint
+      root: apps/worker/
+      glob: "**/*.py"
+      run: uv run --locked ruff check {push_files}
+
+    - name: worker format
+      root: apps/worker/
+      glob: "**/*.py"
+      run: uv run --locked ruff format --check {push_files}
