@@ -230,6 +230,7 @@ jobs:
 
             if ('${{ needs.worker.result }}' !== 'skipped') {
               const lint = '${{ needs.worker.outputs.lint }}';
+              const format = '${{ needs.worker.outputs.format }}';
               const test = '${{ needs.worker.outputs.test }}';
               lines.push(
                 '## Worker CI',
@@ -237,6 +238,7 @@ jobs:
                 '| Step | Result |',
                 '| --- | --- |',
                 `| Lint | ${icon(lint)} ${lint} |`,
+                `| Format | ${icon(format)} ${format} |`,
                 `| Tests | ${icon(test)} ${test} |`,
               );
             }

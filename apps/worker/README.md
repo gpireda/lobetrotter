@@ -40,8 +40,8 @@ All commands print `Hello from worker!` in the current scaffold.
 
 ```bash
 pnpm worker:lint
+pnpm worker:format:check
 pnpm worker:test
-uv run --directory apps/worker --lockd ruff format --check
 ```
 
 `pytest` exits with code `5` while there are no tests; root scripts treat that as a pass.
