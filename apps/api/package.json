@@ -8,6 +8,7 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "dev": "nest start --watch --builder swc --type-check --no-shell",
     "db:generate": "pnpm drizzle-kit generate --config ./src/media/infrastructure/db/drizzle.config.ts",
     "db:migrate": "pnpm drizzle-kit migrate --config ./src/media/infrastructure/db/drizzle.config.ts",
