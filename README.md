@@ -210,6 +210,7 @@ CI runs on pushes to `main` and pull requests via path-filtered GitHub Actions w
 ```bash
 pnpm --filter @lobetrotter/api-schema build
 pnpm --filter api lint
+pnpm --filter api format:check
 pnpm api:test:cov        # API unit tests + coverage report
 pnpm api:test:e2e        # API e2e tests against isolated lobetrotter_test DB
 pnpm --filter client typecheck
