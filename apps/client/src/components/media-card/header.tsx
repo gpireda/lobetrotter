@@ -1,13 +1,13 @@
-import { StyleSheet, Text, View } from "react-native";
-import { SFSymbol, SymbolView } from "expo-symbols";
+import { StyleSheet, Text, View } from 'react-native';
+import { SFSymbol, SymbolView } from 'expo-symbols';
 
-import { Radius, Space, type ThemeColor } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { Media, MediaStatus, MediaType } from "@/models/media";
+import { Radius, Space, type ThemeColor } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { Media, MediaStatus, MediaType } from '@/models/media';
 
 type Theme = ReturnType<typeof useTheme>;
 
-type MediaCardHeaderProps = Pick<Media, "status" | "title" | "type">;
+type MediaCardHeaderProps = Pick<Media, 'status' | 'title' | 'type'>;
 
 type PillStyle = {
   backgroundColor: Theme[ThemeColor];
@@ -45,14 +45,14 @@ export function MediaCardHeader({ status, title, type }: MediaCardHeaderProps) {
 }
 
 const typeIcon = {
-  [MediaType.AUDIO]: "mic",
+  [MediaType.AUDIO]: 'mic',
 } as const satisfies Record<MediaType, SFSymbol>;
 
 const statusLabel = {
-  [MediaStatus.PENDING_SYNC]: "Pending Sync",
-  [MediaStatus.DONE]: "Indexed",
-  [MediaStatus.PENDING]: "Pending",
-  [MediaStatus.ERROR]: "Error",
+  [MediaStatus.PENDING_SYNC]: 'Pending Sync',
+  [MediaStatus.DONE]: 'Indexed',
+  [MediaStatus.PENDING]: 'Pending',
+  [MediaStatus.ERROR]: 'Error',
 } as const satisfies Record<MediaStatus, string>;
 function pillStyle(theme: Theme, status: MediaStatus) {
   const pillByStatus = {
@@ -79,35 +79,35 @@ function pillStyle(theme: Theme, status: MediaStatus) {
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: Space.chipGap,
   },
   iconBadge: {
     width: 28,
     height: 28,
     borderRadius: 8,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     flex: 1,
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: "600",
+    fontWeight: '600',
     letterSpacing: -0.1,
   },
   pill: {
     height: 22,
     paddingHorizontal: 10,
     borderRadius: Radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pillLabel: {
     fontSize: 12,
     lineHeight: 16,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 });

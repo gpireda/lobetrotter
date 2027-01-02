@@ -1,13 +1,13 @@
-import { RecordAudioSheetActions } from "@/components/record-audio-sheet/actions";
-import { RecordAudioSheetRecordingTag } from "@/components/record-audio-sheet/recording-tag";
-import { RecordAudioSheetTitle } from "@/components/record-audio-sheet/title";
-import { RecordAudioSheetWaveform } from "@/components/record-audio-sheet/waveform";
-import { ThemedText } from "@/components/themed-text";
-import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { BottomSheet, RNHostView } from "@expo/ui";
-import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { RecordAudioSheetActions } from '@/components/record-audio-sheet/actions';
+import { RecordAudioSheetRecordingTag } from '@/components/record-audio-sheet/recording-tag';
+import { RecordAudioSheetTitle } from '@/components/record-audio-sheet/title';
+import { RecordAudioSheetWaveform } from '@/components/record-audio-sheet/waveform';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { BottomSheet, RNHostView } from '@expo/ui';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type RecordAudioSheetProps = {
   canSave: boolean;
@@ -111,9 +111,9 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   titleRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: Spacing.two,
   },
   tick: {

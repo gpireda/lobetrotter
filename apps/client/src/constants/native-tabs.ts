@@ -1,13 +1,13 @@
-export const NATIVE_TAB_NAMES = ["index", "capture"] as const;
+export const NATIVE_TAB_NAMES = ['index', 'capture'] as const;
 
 export const NATIVE_TABS = [
   {
-    name: "index",
-    label: "Notes",
+    name: 'index',
+    label: 'Notes',
   },
   {
-    name: "capture",
-    label: "Capture",
+    name: 'capture',
+    label: 'Capture',
   },
 ] as const;
 

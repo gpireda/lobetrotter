@@ -1,7 +1,7 @@
-import { ThemedText } from "@/components/themed-text";
-import { Radius } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { StyleSheet, View } from "react-native";
+import { ThemedText } from '@/components/themed-text';
+import { Radius } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { StyleSheet, View } from 'react-native';
 
 export function RecordAudioSheetRecordingTag() {
   const theme = useTheme();
@@ -26,9 +26,9 @@ const styles = StyleSheet.create({
     height: 22,
     paddingHorizontal: 10,
     borderRadius: Radius.pill,
-    borderCurve: "continuous",
-    flexDirection: "row",
-    alignItems: "center",
+    borderCurve: 'continuous',
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   recordingDot: {

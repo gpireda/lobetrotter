@@ -1,10 +1,10 @@
-import { NATIVE_TABS, NativeTabName } from "@/constants/native-tabs";
-import { BottomTabInset } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { NativeTabs } from "expo-router/native-tabs";
-import { SFSymbol } from "expo-symbols";
-import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NATIVE_TABS, NativeTabName } from '@/constants/native-tabs';
+import { BottomTabInset } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { NativeTabs } from 'expo-router/native-tabs';
+import { SFSymbol } from 'expo-symbols';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type AppTabsProps = {
   onCapturePress: () => void;
@@ -19,8 +19,8 @@ export default function AppTabs({
   const insets = useSafeAreaInsets();
 
   const iconMapper: Record<NativeTabName, SFSymbol> = {
-    index: "house.fill",
-    capture: "mic",
+    index: 'house.fill',
+    capture: 'mic',
   };
 
   const listenerMapper: Record<NativeTabName, () => void> = {
@@ -45,7 +45,7 @@ export default function AppTabs({
           <NativeTabs.Trigger
             key={tab.name}
             name={tab.name}
-            disabled={tab.name === "capture"}
+            disabled={tab.name === 'capture'}
             listeners={{
               tabPress: listenerMapper[tab.name],
             }}
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBarBorder: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     right: 0,
     height: StyleSheet.hairlineWidth,

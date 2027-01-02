@@ -1,7 +1,7 @@
-import { Media } from "@/models/media";
-import { useIsNetworkReliable } from "@/services/connectivity";
-import { insertMedia, loadPendingMedia } from "@/services/media-store";
-import { createMediaSync } from "@/services/media-sync";
+import { Media } from '@/models/media';
+import { useIsNetworkReliable } from '@/services/connectivity';
+import { insertMedia, loadPendingMedia } from '@/services/media-store';
+import { createMediaSync } from '@/services/media-sync';
 import {
   createContext,
   PropsWithChildren,
@@ -11,7 +11,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export type MediaContextValue = {
   media: Media[];
@@ -28,11 +28,8 @@ export function MediaProvider({ children }: PropsWithChildren) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const deviceHasNetwork = useIsNetworkReliable();
-  const syncRef = useRef<ReturnType<typeof createMediaSync> | null>(null);
+  const [sync] = useState(() => createMediaSync());
 
-  if (!syncRef.current) syncRef.current = createMediaSync();
-
-  const sync = syncRef.current;
   const networkRef = useRef(deviceHasNetwork);
   const mountedRef = useRef(true);
   const refreshInFlightRef = useRef<Promise<void> | null>(null);
@@ -60,7 +57,7 @@ export function MediaProvider({ children }: PropsWithChildren) {
       try {
         pendingLocal = await loadPendingMedia();
       } catch (cause) {
-        console.error(new Error("Could not load pending media.", { cause }));
+        console.error(new Error('Could not load pending media.', { cause }));
       }
 
       if (cancelled) return;
@@ -165,7 +162,7 @@ export function MediaProvider({ children }: PropsWithChildren) {
 export function useMedia() {
   const context = use(MediaContext);
 
-  if (!context) throw new Error("useMedia must be used within MediaProvider.");
+  if (!context) throw new Error('useMedia must be used within MediaProvider.');
 
   return context;
 }

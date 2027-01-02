@@ -19,7 +19,20 @@
         "test/**",
         "package.json",
         "tsconfig.json",
-        "eslint.config.mjs",
+        "eslint.config.*",
+        ".prettierrc"
+      ]
+    },
+    "format:check": {
+      "outputs": [],
+      "inputs": [
+        "src/**",
+        "test/**",
+        "__tests__/**",
+        "app.json",
+        "eslint.config.*",
+        "package.json",
+        "tsconfig.json",
         ".prettierrc"
       ]
     },

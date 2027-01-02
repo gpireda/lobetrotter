@@ -1,8 +1,8 @@
-import { ThemedText } from "@/components/themed-text";
-import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { SymbolView } from "expo-symbols";
-import { useRef, useState } from "react";
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { SymbolView } from 'expo-symbols';
+import { useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -10,7 +10,7 @@ import {
   TextInput,
   TextInputInstance,
   View,
-} from "react-native";
+} from 'react-native';
 
 const TITLE_PENCIL_SIZE = 20;
 
@@ -79,7 +79,7 @@ export function RecordAudioSheetTitle({
           style={styles.titlePencil}
         >
           <SymbolView
-            name={{ ios: "pencil", android: "edit" }}
+            name={{ ios: 'pencil', android: 'edit' }}
             tintColor={titleFocused ? theme.brandLight : theme.textMuted}
             size={TITLE_PENCIL_SIZE}
           />
@@ -112,11 +112,11 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   titleInputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: Spacing.one,
-    maxWidth: "100%",
+    maxWidth: '100%',
     minHeight: Spacing.six,
   },
   title: {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   titleMeasure: {
-    position: "absolute",
+    position: 'absolute',
     opacity: 0,
     left: 0,
   },

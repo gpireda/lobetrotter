@@ -1,13 +1,13 @@
-import { useIsNetworkReliable } from "@/services/connectivity";
-import { renderHook } from "@testing-library/react-native";
-import * as Network from "expo-network";
+import { useIsNetworkReliable } from '@/services/connectivity';
+import { renderHook } from '@testing-library/react-native';
+import * as Network from 'expo-network';
 
-jest.mock("expo-network", () => ({
+jest.mock('expo-network', () => ({
   useNetworkState: jest.fn(),
 }));
 
-describe("useIsNetworkReliable", () => {
-  it("is false before the initial network state resolves", async () => {
+describe('useIsNetworkReliable', () => {
+  it('is false before the initial network state resolves', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({});
 
     const { result } = await renderHook(() => useIsNetworkReliable());
@@ -15,7 +15,7 @@ describe("useIsNetworkReliable", () => {
     expect(result.current).toBe(false);
   });
 
-  it("is true when connected and reachable", async () => {
+  it('is true when connected and reachable', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({
       isConnected: true,
       isInternetReachable: true,
@@ -26,7 +26,7 @@ describe("useIsNetworkReliable", () => {
     expect(result.current).toBe(true);
   });
 
-  it("is false when disconnected", async () => {
+  it('is false when disconnected', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({
       isConnected: false,
       isInternetReachable: false,
@@ -37,7 +37,7 @@ describe("useIsNetworkReliable", () => {
     expect(result.current).toBe(false);
   });
 
-  it("is false when connected but unreachable", async () => {
+  it('is false when connected but unreachable', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({
       isConnected: true,
       isInternetReachable: false,
@@ -48,7 +48,7 @@ describe("useIsNetworkReliable", () => {
     expect(result.current).toBe(false);
   });
 
-  it("is false when connected and reachability is unknown", async () => {
+  it('is false when connected and reachability is unknown', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({
       isConnected: true,
       isInternetReachable: undefined,
@@ -59,7 +59,7 @@ describe("useIsNetworkReliable", () => {
     expect(result.current).toBe(false);
   });
 
-  it("updates when reachability changes", async () => {
+  it('updates when reachability changes', async () => {
     jest.mocked(Network.useNetworkState).mockReturnValue({
       isConnected: false,
       isInternetReachable: false,

@@ -1,5 +1,5 @@
-import { useTheme } from "@/hooks/use-theme";
-import { StyleSheet, View } from "react-native";
+import { useTheme } from '@/hooks/use-theme';
+import { StyleSheet, View } from 'react-native';
 
 const METERING_FLOOR_DB = -60;
 const METERING_CEILING_DB = 0;
@@ -51,14 +51,14 @@ function meteringBarHeight(metering: number) {
 const styles = StyleSheet.create({
   waveform: {
     height: 36,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 2,
   },
   waveBar: {
     width: 3,
     borderRadius: 1.5,
-    borderCurve: "continuous",
+    borderCurve: 'continuous',
   },
 });

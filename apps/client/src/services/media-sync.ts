@@ -1,14 +1,14 @@
-import { Media, mediaFromRemote, MediaStatus } from "@/models/media";
+import { Media, mediaFromRemote, MediaStatus } from '@/models/media';
 import {
   fetchMediaById,
   fetchMediaList,
   postMedia,
-} from "@/services/media-api";
+} from '@/services/media-api';
 import {
   attachRemoteId,
   deleteMedia,
   loadPendingMedia,
-} from "@/services/media-store";
+} from '@/services/media-store';
 
 const STORAGE_CHECK_INTERVALS_MS = [2000, 3000, 5000];
 
@@ -43,14 +43,14 @@ export function createMediaSync(
         remoteId = created.id;
       } catch (cause) {
         uploads.delete(item.id);
-        logError("Could not upload media.", cause);
+        logError('Could not upload media.', cause);
         return;
       }
 
       try {
         await attachRemoteId(item.id, remoteId);
       } catch (cause) {
-        logError("Could not record remote media id", cause);
+        logError('Could not record remote media id', cause);
       }
     })();
 
@@ -64,7 +64,7 @@ export function createMediaSync(
     try {
       pendingLocal = await loadPendingMedia();
     } catch (cause) {
-      logError("Could not load pending media.", cause);
+      logError('Could not load pending media.', cause);
       return false;
     }
 
@@ -84,7 +84,7 @@ export function createMediaSync(
       const remoteMediaList = await fetchMediaList();
       remote = remoteMediaList.map(mediaFromRemote);
     } catch (cause) {
-      logError("Could not load remote media.", cause);
+      logError('Could not load remote media.', cause);
       return null;
     }
 
@@ -92,7 +92,7 @@ export function createMediaSync(
     try {
       pendingLocal = await loadPendingMedia();
     } catch (cause) {
-      logError("Could not load pending media.", cause);
+      logError('Could not load pending media.', cause);
       return null;
     }
 
@@ -143,7 +143,7 @@ export function createMediaSync(
       try {
         local = await loadPendingMedia();
       } catch (cause) {
-        logError("Could not load pending media.", cause);
+        logError('Could not load pending media.', cause);
         return;
       }
 
@@ -165,7 +165,7 @@ export function createMediaSync(
         const remoteMedia = await fetchMediaById(attachedMedia.remoteId);
         stored = remoteMedia.stored === true;
       } catch (cause) {
-        logError("Could not confirm stored media.", cause);
+        logError('Could not confirm stored media.', cause);
         return false;
       }
 
@@ -175,7 +175,7 @@ export function createMediaSync(
         await deleteMedia(attachedMedia);
         return true;
       } catch (cause) {
-        logError("Could not discard uploaded media in outbox.", cause);
+        logError('Could not discard uploaded media in outbox.', cause);
         return false;
       }
     }

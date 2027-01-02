@@ -10,3 +10,10 @@ Start Android with `pnpm client:android`.
 
 Typecheck with `pnpm --filter client typecheck`.
 
+### Checks
+
+```bash
+pnpm --filter client lint
+pnpm --filter client format:check
+pnpm --filter client typecheck
+```

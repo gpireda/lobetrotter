@@ -1,27 +1,27 @@
-import type { GetMediaResponseDto } from "@lobetrotter/api-schema";
-import { Media, MediaStatus } from "@/models/media";
-import { useIsNetworkReliable } from "@/services/connectivity";
+import type { GetMediaResponseDto } from '@lobetrotter/api-schema';
+import { Media, MediaStatus } from '@/models/media';
+import { useIsNetworkReliable } from '@/services/connectivity';
 import {
   fetchMediaById,
   fetchMediaList,
   postMedia,
-} from "@/services/media-api";
+} from '@/services/media-api';
 import {
   attachRemoteId,
   deleteMedia,
   insertMedia,
   loadPendingMedia,
-} from "@/services/media-store";
-import { createMediaSync } from "@/services/media-sync";
-import { MediaProvider, useMedia } from "@/state/media";
-import { mediaFixture } from "@/test/media-fixture";
-import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { PropsWithChildren } from "react";
+} from '@/services/media-store';
+import { createMediaSync } from '@/services/media-sync';
+import { MediaProvider, useMedia } from '@/state/media';
+import { mediaFixture } from '@/test/media-fixture';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { PropsWithChildren } from 'react';
 
-jest.mock("@/services/connectivity");
-jest.mock("@/services/media-api");
-jest.mock("@/services/media-store");
-jest.mock("@/services/media-sync");
+jest.mock('@/services/connectivity');
+jest.mock('@/services/media-api');
+jest.mock('@/services/media-store');
+jest.mock('@/services/media-sync');
 
 const mockSync = {
   upload: jest.fn(async (_item: Media) => undefined),
@@ -33,7 +33,7 @@ const mockSync = {
 };
 
 beforeEach(() => {
-  jest.spyOn(console, "error").mockImplementation(() => undefined);
+  jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
   jest.mocked(useIsNetworkReliable).mockReset().mockReturnValue(false);
   jest
@@ -53,8 +53,8 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe("MediaProvider", () => {
-  it("creates one media sync instance per mounted provider", async () => {
+describe('MediaProvider', () => {
+  it('creates one media sync instance per mounted provider', async () => {
     const first = await renderMedia();
     await first.unmount();
 
@@ -63,8 +63,8 @@ describe("MediaProvider", () => {
     expect(createMediaSync).toHaveBeenCalledTimes(2);
   });
 
-  it("exposes loaded local rows from mount without syncing when offline", async () => {
-    const local = mediaFixture({ id: "local-1" });
+  it('exposes loaded local rows from mount without syncing when offline', async () => {
+    const local = mediaFixture({ id: 'local-1' });
     jest.mocked(loadPendingMedia).mockResolvedValue([local]);
 
     const { result } = await renderMedia();
@@ -75,19 +75,19 @@ describe("MediaProvider", () => {
     expect(mockSync.confirmStoredUploads).not.toHaveBeenCalled();
   });
 
-  it("marks loaded with empty media when the mount load fails", async () => {
-    jest.mocked(loadPendingMedia).mockRejectedValue(new Error("sqlite down"));
+  it('marks loaded with empty media when the mount load fails', async () => {
+    jest.mocked(loadPendingMedia).mockRejectedValue(new Error('sqlite down'));
 
     const { result } = await renderMedia();
 
     expect(result.current).toMatchObject({ isLoaded: true, media: [] });
     expect(console.error).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Could not load pending media." }),
+      expect.objectContaining({ message: 'Could not load pending media.' }),
     );
   });
 
-  it("keeps items added before the mount load resolves, without duplicating them", async () => {
-    const local = mediaFixture({ id: "same-id" });
+  it('keeps items added before the mount load resolves, without duplicating them', async () => {
+    const local = mediaFixture({ id: 'same-id' });
 
     let resolveLoad: (items: Media[]) => void = () => undefined;
 
@@ -107,7 +107,7 @@ describe("MediaProvider", () => {
     expect(result.current.media).toEqual([local]);
   });
 
-  it("ignores the mount load result after unmount", async () => {
+  it('ignores the mount load result after unmount', async () => {
     let resolveLoad: (items: Media[]) => void = () => undefined;
 
     jest.mocked(loadPendingMedia).mockImplementationOnce(
@@ -125,8 +125,8 @@ describe("MediaProvider", () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it("adds offline items locally without uploading or fetching feed", async () => {
-    const item = mediaFixture({ id: "offline-1" });
+  it('adds offline items locally without uploading or fetching feed', async () => {
+    const item = mediaFixture({ id: 'offline-1' });
 
     const { result } = await renderMedia();
 
@@ -139,25 +139,25 @@ describe("MediaProvider", () => {
     expect(mockSync.confirmStoredUploads).not.toHaveBeenCalled();
   });
 
-  it("rejects addMedia and does not prepend when insertMedia fails", async () => {
-    jest.mocked(insertMedia).mockRejectedValue(new Error("disk full"));
+  it('rejects addMedia and does not prepend when insertMedia fails', async () => {
+    jest.mocked(insertMedia).mockRejectedValue(new Error('disk full'));
 
     const { result } = await renderMedia();
 
     await expect(
       act(async () => result.current.addMedia(mediaFixture())),
-    ).rejects.toThrow("disk full");
+    ).rejects.toThrow('disk full');
 
     expect(result.current.media).toEqual([]);
   });
 
-  it("uploads online adds through sync and applies fetchFeed when non-null", async () => {
+  it('uploads online adds through sync and applies fetchFeed when non-null', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
-    const item = mediaFixture({ id: "online-1" });
+    const item = mediaFixture({ id: 'online-1' });
     const remote: Media = mediaFixture({
-      id: "srv-online-1",
-      remoteId: "srv-online-1",
+      id: 'srv-online-1',
+      remoteId: 'srv-online-1',
     });
 
     mockSync.fetchFeed.mockResolvedValue([remote]);
@@ -169,10 +169,10 @@ describe("MediaProvider", () => {
     expect(result.current.media).toEqual([remote]);
   });
 
-  it("keeps current media after an online add when fetchFeed returns null", async () => {
+  it('keeps current media after an online add when fetchFeed returns null', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
-    const item = mediaFixture({ id: "online-keep" });
+    const item = mediaFixture({ id: 'online-keep' });
     mockSync.fetchFeed.mockResolvedValue(null);
 
     const { result } = await renderMedia();
@@ -181,10 +181,10 @@ describe("MediaProvider", () => {
     expect(result.current.media).toEqual([item]);
   });
 
-  it("runs syncPending then fetchFeed once loaded and online, and applies the feed", async () => {
+  it('runs syncPending then fetchFeed once loaded and online, and applies the feed', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
-    const remote: Media = mediaFixture({ id: "srv-1", remoteId: "srv-1" });
+    const remote: Media = mediaFixture({ id: 'srv-1', remoteId: 'srv-1' });
     mockSync.fetchFeed.mockResolvedValue([remote]);
 
     const { result } = await renderMedia();
@@ -194,8 +194,8 @@ describe("MediaProvider", () => {
     expect(mockSync.fetchFeed).toHaveBeenCalledTimes(1);
   });
 
-  it("offline mount -> reconnect syncs pending, fetches feed, and starts storage confirmation", async () => {
-    const local = mediaFixture({ id: "offline-pending" });
+  it('offline mount -> reconnect syncs pending, fetches feed, and starts storage confirmation', async () => {
+    const local = mediaFixture({ id: 'offline-pending' });
     jest.mocked(useIsNetworkReliable).mockReturnValue(false);
     jest.mocked(loadPendingMedia).mockResolvedValue([local]);
 
@@ -217,16 +217,16 @@ describe("MediaProvider", () => {
     );
   });
 
-  it("integration - real MediaProvider + real createMediaSync uploads online add and deletes local file only once stored", async () => {
+  it('integration - real MediaProvider + real createMediaSync uploads online add and deletes local file only once stored', async () => {
     const actualCreateMediaSync = jest.requireActual<
-      typeof import("@/services/media-sync")
-    >("@/services/media-sync").createMediaSync as typeof createMediaSync;
+      typeof import('@/services/media-sync')
+    >('@/services/media-sync').createMediaSync as typeof createMediaSync;
     const realSync = actualCreateMediaSync(jest.fn(async () => undefined));
     jest.mocked(createMediaSync).mockReturnValueOnce(realSync);
 
-    const remoteId = "3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67";
+    const remoteId = '3f1c0b6e-7a21-4c0d-9f3a-2b8e1d4c5a67';
     const rows: Media[] = [];
-    const item = localItem("online-1");
+    const item = localItem('online-1');
 
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
     jest.mocked(insertMedia).mockImplementation(async (item) => {
@@ -250,9 +250,9 @@ describe("MediaProvider", () => {
     const serverDto: GetMediaResponseDto = {
       id: remoteId,
       status: MediaStatus.PENDING,
-      type: "AUDIO",
-      title: "Memo online-integration",
-      createdAt: "2026-12-25T12:00:00.000Z",
+      type: 'AUDIO',
+      title: 'Memo online-integration',
+      createdAt: '2026-12-25T12:00:00.000Z',
       stored: false,
     };
     jest.mocked(postMedia).mockResolvedValue(serverDto);
@@ -266,7 +266,7 @@ describe("MediaProvider", () => {
 
     const { result } = await renderMedia();
     await act(async () =>
-      result.current.addMedia({ ...item, title: "Memo online-integration" }),
+      result.current.addMedia({ ...item, title: 'Memo online-integration' }),
     );
 
     await waitFor(() => expect(deleteMedia).toHaveBeenCalledTimes(1));
@@ -283,7 +283,7 @@ describe("MediaProvider", () => {
     expect(result.current.media[0].uri).toBeUndefined();
   });
 
-  it("does not fetch feed on reconnect when syncPending returns false", async () => {
+  it('does not fetch feed on reconnect when syncPending returns false', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
     mockSync.syncPending.mockResolvedValueOnce(false);
@@ -294,7 +294,7 @@ describe("MediaProvider", () => {
     expect(mockSync.fetchFeed).not.toHaveBeenCalled();
   });
 
-  it("passes a liveness callback to syncPending and skips fetchFeed after disconnect", async () => {
+  it('passes a liveness callback to syncPending and skips fetchFeed after disconnect', async () => {
     let resolveSync!: (ok: boolean) => void;
 
     mockSync.syncPending.mockImplementationOnce(
@@ -317,7 +317,7 @@ describe("MediaProvider", () => {
     expect(mockSync.fetchFeed).not.toHaveBeenCalled();
   });
 
-  it("ignores a reconnect fetchFeed that resolves after cleanup", async () => {
+  it('ignores a reconnect fetchFeed that resolves after cleanup', async () => {
     let resolveFeed: (items: Media[]) => void = () => undefined;
 
     mockSync.fetchFeed.mockImplementationOnce(
@@ -327,7 +327,7 @@ describe("MediaProvider", () => {
         }),
     );
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
-    const local = mediaFixture({ id: "mount-local" });
+    const local = mediaFixture({ id: 'mount-local' });
     jest.mocked(loadPendingMedia).mockResolvedValue([local]);
 
     const { result, rerender } = await renderMedia();
@@ -336,19 +336,19 @@ describe("MediaProvider", () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(false);
 
     await rerender(undefined);
-    await act(async () => resolveFeed([mediaFixture({ id: "late-remote" })]));
+    await act(async () => resolveFeed([mediaFixture({ id: 'late-remote' })]));
 
     expect(result.current.media).toEqual([local]);
   });
 
-  it("triggers confirmStoredUploads after online addMedia and stops liveness on unmount", async () => {
+  it('triggers confirmStoredUploads after online addMedia and stops liveness on unmount', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
     const { result, unmount } = await renderMedia();
     mockSync.confirmStoredUploads.mockClear();
 
     await act(async () =>
-      result.current.addMedia(mediaFixture({ id: "online-cleanup" })),
+      result.current.addMedia(mediaFixture({ id: 'online-cleanup' })),
     );
 
     expect(mockSync.upload).toHaveBeenCalledTimes(1);
@@ -362,7 +362,7 @@ describe("MediaProvider", () => {
     expect(shouldContinue()).toBe(false);
   });
 
-  it("stops the confirmStoredUploads liveness callback when network drops", async () => {
+  it('stops the confirmStoredUploads liveness callback when network drops', async () => {
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
     const { rerender } = await renderMedia();
@@ -379,8 +379,8 @@ describe("MediaProvider", () => {
     expect(shouldContinue()).toBe(false);
   });
 
-  it("ignores a null reconnect fetchFeed result", async () => {
-    const local = mediaFixture({ id: "local-only" });
+  it('ignores a null reconnect fetchFeed result', async () => {
+    const local = mediaFixture({ id: 'local-only' });
 
     jest.mocked(loadPendingMedia).mockResolvedValue([local]);
     jest.mocked(useIsNetworkReliable).mockReturnValue(true);
@@ -393,9 +393,9 @@ describe("MediaProvider", () => {
     expect(result.current.media).toEqual([local]);
   });
 
-  describe("refresh", () => {
-    it("starts with isRefreshing false and is a no-op when offline", async () => {
-      const local = mediaFixture({ id: "offline-local" });
+  describe('refresh', () => {
+    it('starts with isRefreshing false and is a no-op when offline', async () => {
+      const local = mediaFixture({ id: 'offline-local' });
       jest.mocked(loadPendingMedia).mockResolvedValue([local]);
 
       const { result } = await renderMedia();
@@ -411,7 +411,7 @@ describe("MediaProvider", () => {
       expect(mockSync.fetchFeed).not.toHaveBeenCalled();
     });
 
-    it("confirms stored uploads, syncs pending, fetches feed, and toggles isRefreshing when online", async () => {
+    it('confirms stored uploads, syncs pending, fetches feed, and toggles isRefreshing when online', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result } = await renderMedia();
@@ -421,7 +421,10 @@ describe("MediaProvider", () => {
       mockSync.syncPending.mockClear();
       mockSync.fetchFeed.mockClear();
 
-      const refreshed = mediaFixture({ id: "srv-refreshed", remoteId: "srv-refreshed" });
+      const refreshed = mediaFixture({
+        id: 'srv-refreshed',
+        remoteId: 'srv-refreshed',
+      });
       let resolveFeed: (items: Media[] | null) => void = () => undefined;
       mockSync.fetchFeed.mockImplementationOnce(
         () =>
@@ -452,7 +455,7 @@ describe("MediaProvider", () => {
       expect(result.current.media).toEqual([refreshed]);
     });
 
-    it("skips fetchFeed when syncPending returns false during refresh", async () => {
+    it('skips fetchFeed when syncPending returns false during refresh', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result } = await renderMedia();
@@ -468,10 +471,13 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("keeps current media when refresh fetchFeed returns null", async () => {
+    it('keeps current media when refresh fetchFeed returns null', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
-      const initial = mediaFixture({ id: "srv-initial", remoteId: "srv-initial" });
+      const initial = mediaFixture({
+        id: 'srv-initial',
+        remoteId: 'srv-initial',
+      });
       mockSync.fetchFeed.mockResolvedValueOnce([initial]);
 
       const { result } = await renderMedia();
@@ -485,7 +491,7 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("coalesces overlapping refresh calls into one in-flight pass", async () => {
+    it('coalesces overlapping refresh calls into one in-flight pass', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result } = await renderMedia();
@@ -523,10 +529,10 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("stops applying refresh results after going offline mid-fetch", async () => {
+    it('stops applying refresh results after going offline mid-fetch', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
-      const initial = mediaFixture({ id: "srv-keep", remoteId: "srv-keep" });
+      const initial = mediaFixture({ id: 'srv-keep', remoteId: 'srv-keep' });
       mockSync.fetchFeed.mockResolvedValueOnce([initial]);
 
       const { result, rerender } = await renderMedia();
@@ -550,7 +556,7 @@ describe("MediaProvider", () => {
       await rerender(undefined);
 
       await act(async () => {
-        resolveFeed([mediaFixture({ id: "late-refresh" })]);
+        resolveFeed([mediaFixture({ id: 'late-refresh' })]);
         await refreshPromise;
       });
 
@@ -558,7 +564,7 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("skips fetchFeed when going offline before syncPending resolves", async () => {
+    it('skips fetchFeed when going offline before syncPending resolves', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result, rerender } = await renderMedia();
@@ -579,7 +585,9 @@ describe("MediaProvider", () => {
       await act(async () => {
         refreshPromise = result.current.refresh();
       });
-      await waitFor(() => expect(mockSync.syncPending).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(mockSync.syncPending).toHaveBeenCalledTimes(1),
+      );
 
       jest.mocked(useIsNetworkReliable).mockReturnValue(false);
       await rerender(undefined);
@@ -593,7 +601,7 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("starts a fresh pass when called again after a refresh completes", async () => {
+    it('starts a fresh pass when called again after a refresh completes', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result } = await renderMedia();
@@ -602,8 +610,8 @@ describe("MediaProvider", () => {
       mockSync.syncPending.mockClear();
       mockSync.fetchFeed.mockClear();
 
-      const first = mediaFixture({ id: "srv-1", remoteId: "srv-1" });
-      const second = mediaFixture({ id: "srv-2", remoteId: "srv-2" });
+      const first = mediaFixture({ id: 'srv-1', remoteId: 'srv-1' });
+      const second = mediaFixture({ id: 'srv-2', remoteId: 'srv-2' });
 
       mockSync.fetchFeed.mockResolvedValueOnce([first]);
       await act(async () => result.current.refresh());
@@ -618,7 +626,7 @@ describe("MediaProvider", () => {
       expect(result.current.isRefreshing).toBe(false);
     });
 
-    it("stops refresh cleanly when unmounted mid-fetch", async () => {
+    it('stops refresh cleanly when unmounted mid-fetch', async () => {
       jest.mocked(useIsNetworkReliable).mockReturnValue(true);
 
       const { result, unmount } = await renderMedia();
@@ -640,7 +648,7 @@ describe("MediaProvider", () => {
 
       await unmount();
       await act(async () => {
-        resolveFeed([mediaFixture({ id: "after-unmount" })]);
+        resolveFeed([mediaFixture({ id: 'after-unmount' })]);
         await refreshPromise;
       });
 
@@ -649,10 +657,10 @@ describe("MediaProvider", () => {
   });
 });
 
-describe("useMedia", () => {
-  it("throws outside MediaProvider", async () => {
+describe('useMedia', () => {
+  it('throws outside MediaProvider', async () => {
     await expect(renderHook(() => useMedia())).rejects.toThrow(
-      "useMedia must be used within MediaProvider.",
+      'useMedia must be used within MediaProvider.',
     );
   });
 });

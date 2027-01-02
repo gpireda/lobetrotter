@@ -3,10 +3,10 @@ import {
   Media,
   MediaStatus,
   MediaType,
-} from "@/models/media";
-import { discardRecordingFile } from "@/services/audio-store";
-import { Directory, File, Paths } from "expo-file-system";
-import { openDatabaseAsync, SQLiteDatabase } from "expo-sqlite";
+} from '@/models/media';
+import { discardRecordingFile } from '@/services/audio-store';
+import { Directory, File, Paths } from 'expo-file-system';
+import { openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
 
 export type MediaRow = {
   id: string;
@@ -21,14 +21,14 @@ export type MediaRow = {
   uri: string | null;
 };
 
-const MEDIA_DIRECTORIES = ["audio"] as const;
-const PENDING_META = "Saved locally • Queued in expo-sqlite";
+const MEDIA_DIRECTORIES = ['audio'] as const;
+const PENDING_META = 'Saved locally • Queued in expo-sqlite';
 
 let databasePromise: Promise<SQLiteDatabase> | null = null;
 
 export function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
-    databasePromise = openDatabaseAsync("media.db").then(async (db) => {
+    databasePromise = openDatabaseAsync('media.db').then(async (db) => {
       await db.execAsync(`
         PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS media (
@@ -53,7 +53,7 @@ export function getDatabase(): Promise<SQLiteDatabase> {
 }
 
 export async function insertMedia(item: Media): Promise<Media> {
-  if (!item.uri) throw new Error("Cannot store media without a file URI.");
+  if (!item.uri) throw new Error('Cannot store media without a file URI.');
 
   const db = await getDatabase();
 
@@ -84,7 +84,7 @@ export async function insertMedia(item: Media): Promise<Media> {
     item.uri,
   );
 
-  return readMedia(db, item.id, "Media insert returned no record.");
+  return readMedia(db, item.id, 'Media insert returned no record.');
 }
 
 export async function attachRemoteId(
@@ -94,7 +94,7 @@ export async function attachRemoteId(
   const db = await getDatabase();
 
   await db.runAsync(
-    "UPDATE media SET remote_id = ? WHERE id = ?",
+    'UPDATE media SET remote_id = ? WHERE id = ?',
     remoteId,
     localId,
   );
@@ -104,7 +104,7 @@ export async function deleteMedia(item: Media): Promise<void> {
   const db = await getDatabase();
 
   discardRecordingFile(item.uri ?? null);
-  await db.runAsync("DELETE FROM media WHERE id = ?", item.id);
+  await db.runAsync('DELETE FROM media WHERE id = ?', item.id);
 }
 
 async function readMedia(
@@ -158,7 +158,7 @@ function tagsFromRow(tags: string | null): string[] {
     const parsed = JSON.parse(tags) as unknown;
 
     return Array.isArray(parsed)
-      ? parsed.filter((tag): tag is string => typeof tag === "string")
+      ? parsed.filter((tag): tag is string => typeof tag === 'string')
       : [];
   } catch {
     return [];
@@ -207,7 +207,7 @@ function listStoredAudioFiles() {
     if (!directory.exists) continue;
 
     for (const entry of directory.list()) {
-      if (entry instanceof File && entry.extension === ".m4a" && entry.exists) {
+      if (entry instanceof File && entry.extension === '.m4a' && entry.exists) {
         files.push(entry);
       }
     }
@@ -218,7 +218,7 @@ function listStoredAudioFiles() {
 
 function mediaFromFile(file: File): Media {
   return {
-    id: `audio-${file.name.replace(/\.m4a$/i, "")}`,
+    id: `audio-${file.name.replace(/\.m4a$/i, '')}`,
     status: MediaStatus.PENDING_SYNC,
     title: DEFAULT_MEDIA_TITLE,
     timestamp: timestampFromFile(file),
@@ -230,6 +230,6 @@ function mediaFromFile(file: File): Media {
 }
 
 function timestampFromFile(file: File) {
-  const stamp = Number.parseInt(file.name.replace(/\.m4a$/i, ""), 10);
+  const stamp = Number.parseInt(file.name.replace(/\.m4a$/i, ''), 10);
   return Number.isFinite(stamp) ? new Date(stamp) : new Date();
 }

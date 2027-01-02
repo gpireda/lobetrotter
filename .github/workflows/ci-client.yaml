@@ -3,6 +3,12 @@ name: Client CI
 on:
   workflow_call:
     outputs:
+      lint:
+        description: Lint step outcome
+        value: ${{ jobs.client.outputs.lint }}
+      format:
+        description: Format check step outcome
+        value: ${{ jobs.client.outputs.format }}
       typecheck:
         description: Typecheck step outcome
         value: ${{ jobs.client.outputs.typecheck }}
@@ -23,6 +29,8 @@ jobs:
     permissions:
       contents: read
     outputs:
+      lint: ${{ steps.lint.outcome }}
+      format: ${{ steps.format.outcome }}
       typecheck: ${{ steps.typecheck.outcome }}
       test: ${{ steps.test.outcome }}
     steps:
@@ -35,6 +43,14 @@ jobs:
 
       - name: Install
         run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        id: lint
+        run: pnpm exec turbo run lint --filter=client
+
+      - name: Format
+        id: format
+        run: pnpm exec turbo run format:check --filter=client
 
       - name: Generate Expo types
         working-directory: apps/client

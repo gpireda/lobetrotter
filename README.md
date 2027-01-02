@@ -213,6 +213,8 @@ pnpm --filter api lint
 pnpm api:test:cov        # API unit tests + coverage report
 pnpm api:test:e2e        # API e2e tests against isolated lobetrotter_test DB
 pnpm --filter client typecheck
+pnpm --filter client lint
+pnpm --filter client format:check
 pnpm client:test:cov
 pnpm worker:lint
 pnpm worker:test         # passes with zero tests via exit-code-5 handling

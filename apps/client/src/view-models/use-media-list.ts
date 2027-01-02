@@ -1,5 +1,5 @@
-import { Media } from "@/models/media";
-import { useMedia } from "@/state/media";
+import { Media } from '@/models/media';
+import { useMedia } from '@/state/media';
 
 export type UseMediaListReturn = {
   media: Media[];

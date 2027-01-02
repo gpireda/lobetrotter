@@ -171,6 +171,8 @@ jobs:
             }
 
             if ('${{ needs.client.result }}' !== 'skipped') {
+              const lint = '${{ needs.client.outputs.lint }}';
+              const format = '${{ needs.client.outputs.format }}';
               const typecheck = '${{ needs.client.outputs.typecheck }}';
               const test = '${{ needs.client.outputs.test }}';
               lines.push(
@@ -178,6 +180,8 @@ jobs:
                 '',
                 '| Step | Result |',
                 '| --- | --- |',
+                `| Lint | ${icon(lint)} ${lint} |`,
+                `| Format | ${icon(format)} ${format} |`,
                 `| Typecheck | ${icon(typecheck)} ${typecheck} |`,
                 `| Tests | ${icon(test)} ${test} |`,
                 '',

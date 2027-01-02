@@ -1,30 +1,30 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useRecordAudioSheet } from "@/view-models/use-record-audio-sheet";
-import { requestRecordingPermissionsAsync } from "expo-audio";
-import type { AudioPlayer, AudioRecorder } from "expo-audio";
-import { PropsWithChildren } from "react";
-import { MediaProvider, useMedia } from "@/state/media";
-import { MediaStatus } from "@/models/media";
+import { useRecordAudioSheet } from '@/view-models/use-record-audio-sheet';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
+import type { AudioPlayer, AudioRecorder } from 'expo-audio';
+import { PropsWithChildren } from 'react';
+import { MediaProvider, useMedia } from '@/state/media';
+import { MediaStatus } from '@/models/media';
 
-jest.mock("@/services/media-store");
-jest.mock("@/services/connectivity");
-jest.mock("@/services/media-api");
+jest.mock('@/services/media-store');
+jest.mock('@/services/connectivity');
+jest.mock('@/services/media-api');
 
 type RecorderDouble = {
   isRecording: boolean;
   uri: string | null;
-  record: jest.MockedFunction<AudioRecorder["record"]>;
-  stop: jest.MockedFunction<AudioRecorder["stop"]>;
+  record: jest.MockedFunction<AudioRecorder['record']>;
+  stop: jest.MockedFunction<AudioRecorder['stop']>;
   prepareToRecordAsync: jest.MockedFunction<
-    AudioRecorder["prepareToRecordAsync"]
+    AudioRecorder['prepareToRecordAsync']
   >;
-  getStatus: jest.MockedFunction<AudioRecorder["getStatus"]>;
+  getStatus: jest.MockedFunction<AudioRecorder['getStatus']>;
 };
 
 const mockRecorder: RecorderDouble = {
   isRecording: false,
-  uri: "file://cache/take.m4a",
+  uri: 'file://cache/take.m4a',
   record: jest.fn(),
   stop: jest.fn(),
   prepareToRecordAsync: jest.fn(),
@@ -34,16 +34,16 @@ const mockRecorder: RecorderDouble = {
     durationMillis: 1500,
     fileSize: 0,
     mediaServicesDidReset: false,
-    url: "file://cache/take.m4a",
+    url: 'file://cache/take.m4a',
     metering: -20,
   })),
 };
 
 type PlayerDouble = {
-  replace: jest.MockedFunction<AudioPlayer["replace"]>;
-  pause: jest.MockedFunction<AudioPlayer["pause"]>;
-  play: jest.MockedFunction<AudioPlayer["play"]>;
-  seekTo: jest.MockedFunction<AudioPlayer["seekTo"]>;
+  replace: jest.MockedFunction<AudioPlayer['replace']>;
+  pause: jest.MockedFunction<AudioPlayer['pause']>;
+  play: jest.MockedFunction<AudioPlayer['play']>;
+  seekTo: jest.MockedFunction<AudioPlayer['seekTo']>;
 };
 
 const mockPlayer: PlayerDouble = {
@@ -53,7 +53,7 @@ const mockPlayer: PlayerDouble = {
   seekTo: jest.fn(),
 };
 
-jest.mock("expo-audio", () => ({
+jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
   requestRecordingPermissionsAsync: jest.fn(),
   setAudioModeAsync: jest.fn(),
@@ -68,12 +68,12 @@ jest.mock("expo-audio", () => ({
   }),
 }));
 
-jest.mock("@/services/audio-store", () => ({
-  persistRecording: jest.fn(async () => "file://documents/audio/1.m4a"),
+jest.mock('@/services/audio-store', () => ({
+  persistRecording: jest.fn(async () => 'file://documents/audio/1.m4a'),
   discardRecordingFile: jest.fn(),
 }));
 
-describe("useRecordAudioSheet", () => {
+describe('useRecordAudioSheet', () => {
   const onDismiss = jest.fn();
 
   beforeEach(() => {
@@ -91,7 +91,7 @@ describe("useRecordAudioSheet", () => {
     jest.useRealTimers();
   });
 
-  it("starts the idle waveform at expo-audio silence", async () => {
+  it('starts the idle waveform at expo-audio silence', async () => {
     const { result } = await renderHook(
       () => useRecordAudioSheet({ isPresented: true, onDismiss }),
       { wrapper },
@@ -103,7 +103,7 @@ describe("useRecordAudioSheet", () => {
     );
   });
 
-  it("appends recorder metering to the waveform", async () => {
+  it('appends recorder metering to the waveform', async () => {
     jest.useFakeTimers();
 
     const { result } = await renderHook(
@@ -119,7 +119,7 @@ describe("useRecordAudioSheet", () => {
     expect(result.current.levels.at(-1)).toBe(-20);
   });
 
-  it("sets an error when microphone permission is denied", async () => {
+  it('sets an error when microphone permission is denied', async () => {
     jest.mocked(requestRecordingPermissionsAsync).mockResolvedValue({
       granted: false,
     } as Awaited<ReturnType<typeof requestRecordingPermissionsAsync>>);
@@ -132,12 +132,12 @@ describe("useRecordAudioSheet", () => {
     await act(async () => await result.current.toggleRecording());
 
     expect(result.current.error).toBe(
-      "Microphone permission is required to record.",
+      'Microphone permission is required to record.',
     );
     expect(result.current.isRecording).toBe(false);
   });
 
-  it("sets an error when microphone permission is denied", async () => {
+  it('sets an error when microphone permission is denied', async () => {
     jest.mocked(requestRecordingPermissionsAsync).mockResolvedValue({
       granted: false,
     } as Awaited<ReturnType<typeof requestRecordingPermissionsAsync>>);
@@ -150,12 +150,12 @@ describe("useRecordAudioSheet", () => {
     await act(async () => await result.current.toggleRecording());
 
     expect(result.current.error).toBe(
-      "Microphone permission is required to record.",
+      'Microphone permission is required to record.',
     );
     expect(result.current.isRecording).toBe(false);
   });
 
-  it("saves a pending-sync audio file", async () => {
+  it('saves a pending-sync audio file', async () => {
     const { result } = await renderHook(
       () => ({
         sheet: useRecordAudioSheet({ isPresented: true, onDismiss }),
@@ -172,15 +172,15 @@ describe("useRecordAudioSheet", () => {
 
     expect(result.current.media.media[0]).toMatchObject({
       status: MediaStatus.PENDING_SYNC,
-      title: "Voice memo",
+      title: 'Voice memo',
       tags: [],
-      uri: "file://documents/audio/1.m4a",
+      uri: 'file://documents/audio/1.m4a',
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps an editable idle title and resets it when the sheet closes", async () => {
+  it('keeps an editable idle title and resets it when the sheet closes', async () => {
     const { result, rerender } = await renderHook(
       ({ isPresented }: { isPresented: boolean }) =>
         useRecordAudioSheet({
@@ -190,15 +190,15 @@ describe("useRecordAudioSheet", () => {
       { initialProps: { isPresented: true }, wrapper },
     );
 
-    expect(result.current.title).toBe("Voice memo");
-    expect(result.current.tickLabel).toBe("00:00");
+    expect(result.current.title).toBe('Voice memo');
+    expect(result.current.tickLabel).toBe('00:00');
     expect(result.current.canSave).toBe(false);
 
-    await act(async () => result.current.setTitle("Standup"));
-    expect(result.current.title).toBe("Standup");
+    await act(async () => result.current.setTitle('Standup'));
+    expect(result.current.title).toBe('Standup');
 
     await rerender({ isPresented: false });
-    expect(result.current.title).toBe("Voice memo");
+    expect(result.current.title).toBe('Voice memo');
   });
 });
 

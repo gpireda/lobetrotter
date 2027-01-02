@@ -1,17 +1,18 @@
-import HomeScreen from "@/app";
-import RootLayout from "@/app/_layout";
-import CaptureScreen from "@/app/capture";
-import { waitFor } from "@testing-library/react-native";
-import { AudioPlayer, AudioRecorder, RecorderState } from "expo-audio";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
-import { ReactNode } from "react";
+import HomeScreen from '@/app';
+import RootLayout from '@/app/_layout';
+import CaptureScreen from '@/app/capture';
+import { waitFor } from '@testing-library/react-native';
+import { AudioPlayer, AudioRecorder, RecorderState } from 'expo-audio';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { ReactNode } from 'react';
 
-jest.mock("@/services/media-store");
-jest.mock("@/services/connectivity");
-jest.mock("@/services/media-api");
+jest.mock('@/services/media-store');
+jest.mock('@/services/connectivity');
+jest.mock('@/services/media-api');
 
-jest.mock("@expo/ui", () => {
-  const { View } = require("react-native");
+jest.mock('@expo/ui', () => {
+  const { View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
 
   return {
     BottomSheet: ({
@@ -30,12 +31,12 @@ jest.mock("@expo/ui", () => {
 type RecorderDouble = {
   isRecording: boolean;
   uri: string | null;
-  record: jest.MockedFunction<AudioRecorder["record"]>;
-  stop: jest.MockedFunction<AudioRecorder["stop"]>;
+  record: jest.MockedFunction<AudioRecorder['record']>;
+  stop: jest.MockedFunction<AudioRecorder['stop']>;
   prepareToRecordAsync: jest.MockedFunction<
-    AudioRecorder["prepareToRecordAsync"]
+    AudioRecorder['prepareToRecordAsync']
   >;
-  getStatus: jest.MockedFunction<AudioRecorder["getStatus"]>;
+  getStatus: jest.MockedFunction<AudioRecorder['getStatus']>;
 };
 
 const mockRecorder: RecorderDouble = {
@@ -56,10 +57,10 @@ const mockRecorder: RecorderDouble = {
 };
 
 type PlayerDouble = {
-  replace: jest.MockedFunction<AudioPlayer["replace"]>;
-  pause: jest.MockedFunction<AudioPlayer["pause"]>;
-  play: jest.MockedFunction<AudioPlayer["play"]>;
-  seekTo: jest.MockedFunction<AudioPlayer["seekTo"]>;
+  replace: jest.MockedFunction<AudioPlayer['replace']>;
+  pause: jest.MockedFunction<AudioPlayer['pause']>;
+  play: jest.MockedFunction<AudioPlayer['play']>;
+  seekTo: jest.MockedFunction<AudioPlayer['seekTo']>;
 };
 
 const mockPlayer: PlayerDouble = {
@@ -69,7 +70,7 @@ const mockPlayer: PlayerDouble = {
   seekTo: jest.fn(),
 };
 
-jest.mock("expo-audio", () => ({
+jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
   requestRecordingPermissionsAsync: jest.fn(),
   setAudioModeAsync: jest.fn(),
@@ -84,7 +85,7 @@ jest.mock("expo-audio", () => ({
   }),
 }));
 
-describe("RootLayout", () => {
+describe('RootLayout', () => {
   beforeEach(async () => {
     await renderRouter(
       {
@@ -93,82 +94,82 @@ describe("RootLayout", () => {
         capture: CaptureScreen,
       },
       {
-        initialUrl: "/",
+        initialUrl: '/',
       },
     );
   });
 
-  it("renders Field Notes through the media provider", async () => {
+  it('renders Field Notes through the media provider', async () => {
     expect(
-      screen.getByRole("header", { name: "Field Notes" }),
+      screen.getByRole('header', { name: 'Field Notes' }),
     ).toBeOnTheScreen();
 
     await waitFor(() => {
       expect(
-        screen.getByText("Record a voice memo to add a note."),
+        screen.getByText('Record a voice memo to add a note.'),
       ).toBeOnTheScreen();
     });
   });
 
-  it("shows Notes and Capture tabs", async () => {
+  it('shows Notes and Capture tabs', async () => {
     expect(
-      screen.root?.queryAll((node) => node.props.title === "Notes"),
+      screen.root?.queryAll((node) => node.props.title === 'Notes'),
     ).toHaveLength(1);
     expect(
-      screen.root?.queryAll((node) => node.props.title === "Capture"),
+      screen.root?.queryAll((node) => node.props.title === 'Capture'),
     ).toHaveLength(1);
   });
 
-  it("keeps Field Notes when Capture is pressed and opens the idle voice memo sheet", async () => {
+  it('keeps Field Notes when Capture is pressed and opens the idle voice memo sheet', async () => {
     await pressDisabledCapture();
 
-    expect(screen).toHavePathname("/");
+    expect(screen).toHavePathname('/');
     expect(
-      screen.getByRole("header", { name: "Field Notes" }),
+      screen.getByRole('header', { name: 'Field Notes' }),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText("Note title")).toBeOnTheScreen();
-    expect(screen.getByText("00:00")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Note title')).toBeOnTheScreen();
+    expect(screen.getByText('00:00')).toBeOnTheScreen();
   });
 
-  it("closes the idle voice memo sheet when Notes is pressed", async () => {
+  it('closes the idle voice memo sheet when Notes is pressed', async () => {
     await pressDisabledCapture();
-    expect(screen.getByLabelText("Note title")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Note title')).toBeOnTheScreen();
 
     await pressNotes();
-    expect(screen.queryByLabelText("Note title")).toBeNull();
+    expect(screen.queryByLabelText('Note title')).toBeNull();
     expect(
-      screen.getByRole("header", { name: "Field Notes" }),
+      screen.getByRole('header', { name: 'Field Notes' }),
     ).toBeOnTheScreen();
   });
 });
 
 async function pressDisabledCapture() {
-  await fireEvent(tabsHost(), "tabSelectionPrevented", {
+  await fireEvent(tabsHost(), 'tabSelectionPrevented', {
     nativeEvent: {
-      selectedScreenKey: "index",
-      preventedScreenKey: "capture",
+      selectedScreenKey: 'index',
+      preventedScreenKey: 'capture',
       provenance: 0,
     },
   });
 }
 
 async function pressNotes() {
-  await fireEvent(tabsHost(), "tabSelected", {
+  await fireEvent(tabsHost(), 'tabSelected', {
     nativeEvent: {
-      selectedScreenKey: "index",
+      selectedScreenKey: 'index',
       provenance: 0,
-      actionOrigin: "user",
+      actionOrigin: 'user',
     },
   });
 }
 
 function tabsHost() {
   const host = screen.root?.queryAll(
-    (node) => typeof node.props.onTabSelectionPrevented === "function",
+    (node) => typeof node.props.onTabSelectionPrevented === 'function',
   )[0];
 
   if (!host) {
-    throw new Error("NativeTabs host with onTabSelectionPrevented is missing.");
+    throw new Error('NativeTabs host with onTabSelectionPrevented is missing.');
   }
 
   return host;

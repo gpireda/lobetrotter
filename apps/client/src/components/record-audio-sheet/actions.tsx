@@ -1,8 +1,8 @@
-import { ThemedText } from "@/components/themed-text";
-import { Radius, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { SymbolView } from "expo-symbols";
-import { Pressable, StyleSheet, View } from "react-native";
+import { ThemedText } from '@/components/themed-text';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { SymbolView } from 'expo-symbols';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 export type RecordAudioSheetActionsProps = {
   canSave: boolean;
@@ -30,23 +30,23 @@ export function RecordAudioSheetActions({
   return (
     <View style={styles.actions}>
       <Pressable
-        accessibilityLabel={isReviewing ? "Discard" : "Cancel"}
+        accessibilityLabel={isReviewing ? 'Discard' : 'Cancel'}
         onPress={onCancel}
         style={[styles.cancel, { backgroundColor: theme.elevated }]}
       >
-        <ThemedText>{isReviewing ? "Discard" : "Cancel"}</ThemedText>
+        <ThemedText>{isReviewing ? 'Discard' : 'Cancel'}</ThemedText>
       </Pressable>
 
       {isReviewing && (
         <Pressable
-          accessibilityLabel={isPlaying ? "Pause recording" : "Play recording"}
+          accessibilityLabel={isPlaying ? 'Pause recording' : 'Play recording'}
           onPress={onTogglePlayback}
           style={[styles.record, { backgroundColor: theme.brand }]}
         >
           <SymbolView
             name={{
-              ios: isPlaying ? "pause.fill" : "play.fill",
-              android: isPlaying ? "pause" : "play_arrow",
+              ios: isPlaying ? 'pause.fill' : 'play.fill',
+              android: isPlaying ? 'pause' : 'play_arrow',
             }}
             tintColor={theme.onBrand}
             size={28}
@@ -57,15 +57,15 @@ export function RecordAudioSheetActions({
       {!isReviewing && (
         <Pressable
           accessibilityLabel={
-            isRecording ? "Stop recording" : "Start recording"
+            isRecording ? 'Stop recording' : 'Start recording'
           }
           onPress={onToggleRecording}
           style={[styles.record, { backgroundColor: theme.brand }]}
         >
           <SymbolView
             name={{
-              ios: isRecording ? "stop.fill" : "mic.fill",
-              android: isRecording ? "stop" : "mic",
+              ios: isRecording ? 'stop.fill' : 'mic.fill',
+              android: isRecording ? 'stop' : 'mic',
             }}
             tintColor={theme.onBrand}
             size={28}
@@ -95,28 +95,28 @@ export function RecordAudioSheetActions({
 
 const styles = StyleSheet.create({
   actions: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.three,
   },
   cancel: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Radius.pill,
-    borderCurve: "continuous",
+    borderCurve: 'continuous',
   },
   save: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Radius.pill,
-    borderCurve: "continuous",
+    borderCurve: 'continuous',
   },
   record: {
     width: Spacing.six,
     height: Spacing.six,
     borderRadius: Spacing.five,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

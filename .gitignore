@@ -3,3 +3,4 @@ temp/
 .turbo
 out/
 pgdata/
+.build
