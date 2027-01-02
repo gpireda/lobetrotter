@@ -6,11 +6,11 @@ export {
   mediaStatus,
   mediaType,
   mediaUpload,
-} from "./media";
+} from './media';
 
 export type {
   CreateMediaResponseDto,
   GetMediaListResponseDto,
   GetMediaResponseDto,
   MediaUploadMime,
-} from "./media";
+} from './media';

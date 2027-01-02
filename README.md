@@ -213,6 +213,8 @@ pnpm --filter api lint
 pnpm --filter api format:check
 pnpm api:test:cov        # API unit tests + coverage report
 pnpm api:test:e2e        # API e2e tests against isolated lobetrotter_test DB
+pnpm --filter @lobetrotter/api-schema lint
+pnpm --filter @lobetrotter/api-schema format:check
 pnpm --filter client typecheck
 pnpm --filter client lint
 pnpm --filter client format:check

@@ -1,0 +1,45 @@
+name: API Schema CI
+
+on:
+  workflow_call:
+    outputs:
+      lint:
+        description: Lint step outcome
+        value: ${{ jobs.schema.outputs.lint }}
+      format:
+        description: Format check step outcome
+        value: ${{ jobs.schema.outputs.format }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_UI: stream
+
+jobs:
+  schema:
+    name: api-schema
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      lint: ${{ steps.lint.outcome }}
+      format: ${{ steps.format.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        id: lint
+        run: pnpm exec turbo run lint --filter=@lobetrotter/api-schema
+
+      - name: Format
+        id: format
+        run: pnpm exec turbo run format:check --filter=@lobetrotter/api-schema
