@@ -57,15 +57,21 @@ export function useRecordAudioSheet({
   const busyRef = useRef(false);
   const presentedRef = useRef(isPresented);
   const durationMillisRef = useRef(0);
-  presentedRef.current = isPresented;
-  durationMillisRef.current = Math.max(
-    durationMillisRef.current,
-    recorderState.durationMillis,
-  );
 
   const isReviewing = reviewUri !== null;
   const tick = isReviewing ? reviewTick : liveTick;
   const canSave = isReviewing && reviewDurationMillis >= MIN_SAVE_DURATION_MS;
+
+  useEffect(() => {
+    presentedRef.current = isPresented;
+  }, [isPresented]);
+
+  useEffect(() => {
+    durationMillisRef.current = Math.max(
+      durationMillisRef.current,
+      recorderState.durationMillis,
+    );
+  }, [recorderState.durationMillis]);
 
   useEffect(() => {
     if (!isPresented || !isRecording) {

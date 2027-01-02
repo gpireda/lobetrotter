@@ -28,11 +28,8 @@ export function MediaProvider({ children }: PropsWithChildren) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const deviceHasNetwork = useIsNetworkReliable();
-  const syncRef = useRef<ReturnType<typeof createMediaSync> | null>(null);
+  const [sync] = useState(() => createMediaSync());
 
-  if (!syncRef.current) syncRef.current = createMediaSync();
-
-  const sync = syncRef.current;
   const networkRef = useRef(deviceHasNetwork);
   const mountedRef = useRef(true);
   const refreshInFlightRef = useRef<Promise<void> | null>(null);
